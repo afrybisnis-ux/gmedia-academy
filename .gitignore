@@ -1,0 +1,15 @@
+# Dependencies & build caches
+node_modules/
+.next/
+.DS_Store
+*.zip
+tsconfig.tsbuildinfo
+
+# Local backups & sensitive live data
+academy_gmedia_live/
+.env
+.env.*
+**/api/data/database_real.json
+**/private/
+**/uploads/avatars/*
+!**/uploads/avatars/.gitkeep

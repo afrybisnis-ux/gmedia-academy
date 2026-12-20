@@ -1,0 +1,8 @@
+export default function Home(){
+ return (
+  <main>
+   <h1>MERINTIS</h1>
+   <p>Bangun Relasi. Kembangkan Bisnis. Wujudkan Impian.</p>
+  </main>
+ )
+}
