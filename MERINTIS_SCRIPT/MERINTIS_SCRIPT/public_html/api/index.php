@@ -1582,8 +1582,22 @@ if ($method === 'POST') {
         $website = clean_text((string)($sub['website'] ?? $sub['websiteUrl'] ?? ''), 200);
         $instagramBusiness = clean_text((string)($sub['instagramBusiness'] ?? ''), 120);
         $tiktokBusiness = clean_text((string)($sub['tiktokBusiness'] ?? ''), 120);
+        $whatsappBusiness = clean_text((string)($sub['whatsappBusiness'] ?? ''), 40);
+        $emailBusiness = clean_text((string)($sub['emailBusiness'] ?? ''), 120);
         $logoUrl = clean_text((string)($sub['logoUrl'] ?? ''), 255);
         $isPrimary = !empty($sub['isPrimary']);
+        $rawCatalog = is_array($sub['catalogItems'] ?? null) ? $sub['catalogItems'] : [];
+        $catalogItems = [];
+        foreach (array_slice($rawCatalog, 0, 6) as $ci) {
+            if (!is_array($ci)) continue;
+            $cName = clean_text((string)($ci['name'] ?? ''), 100);
+            if ($cName === '') continue;
+            $catalogItems[] = [
+                'name' => $cName,
+                'price' => clean_text((string)($ci['price'] ?? ''), 60),
+                'description' => clean_text((string)($ci['description'] ?? ''), 220),
+            ];
+        }
 
         if ($startupName === '') {
             http_response_code(400);
@@ -1628,6 +1642,9 @@ if ($method === 'POST') {
                     $existingItem['website'] = $website;
                     $existingItem['instagramBusiness'] = $instagramBusiness;
                     $existingItem['tiktokBusiness'] = $tiktokBusiness;
+                    $existingItem['whatsappBusiness'] = $whatsappBusiness;
+                    $existingItem['emailBusiness'] = $emailBusiness;
+                    $existingItem['catalogItems'] = $catalogItems;
                     if ($logoUrl !== '') {
                         $existingItem['logoUrl'] = $logoUrl;
                     }
@@ -1661,6 +1678,9 @@ if ($method === 'POST') {
                 'website' => $website,
                 'instagramBusiness' => $instagramBusiness,
                 'tiktokBusiness' => $tiktokBusiness,
+                'whatsappBusiness' => $whatsappBusiness,
+                'emailBusiness' => $emailBusiness,
+                'catalogItems' => $catalogItems,
                 'logoUrl' => $logoUrl,
                 'isPrimary' => $isPrimary,
                 'status' => 'approved',
