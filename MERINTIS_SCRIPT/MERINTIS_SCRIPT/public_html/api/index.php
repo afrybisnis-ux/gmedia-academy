@@ -788,6 +788,39 @@ function save_avatar_data_url(string $rawImg, string $userId): array {
     return ['ok' => true, 'url' => '/uploads/avatars/' . $filename];
 }
 
+function save_business_logo_data_url(string $rawImg, string $userId): array {
+    if (!preg_match('#^data:image/(png|jpeg|jpg|webp);base64,(.+)$#i', $rawImg, $m)) {
+        return ['ok' => false, 'code' => 400, 'message' => 'Format logo harus PNG, JPG, atau WEBP.'];
+    }
+    $bin = base64_decode($m[2], true);
+    if ($bin === false || strlen($bin) === 0 || strlen($bin) > 3 * 1024 * 1024) {
+        return ['ok' => false, 'code' => 400, 'message' => 'Ukuran logo maksimal 3 MB.'];
+    }
+    $info = @getimagesizefromstring($bin);
+    if ($info === false || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_WEBP], true)) {
+        return ['ok' => false, 'code' => 400, 'message' => 'File logo bukan gambar yang valid.'];
+    }
+    $extMap = [IMAGETYPE_PNG => 'png', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_WEBP => 'webp'];
+    $ext = $extMap[$info[2]] ?? 'png';
+
+    $uploadDir = dirname(__DIR__) . '/uploads/logos';
+    if (!is_dir($uploadDir)) {
+        @mkdir($uploadDir, 0755, true);
+    }
+    $htaccessPath = dirname(__DIR__) . '/uploads/.htaccess';
+    if (!file_exists($htaccessPath)) {
+        @file_put_contents($htaccessPath, "Options -Indexes -ExecCGI\n<FilesMatch \"\\.(php|php8|phtml|pl|py|jsp|asp|sh|cgi)$\">\n  Require all denied\n</FilesMatch>\n");
+    }
+
+    $safeId = preg_replace('/[^a-zA-Z0-9_-]/', '', $userId);
+    $filename = 'logo_' . $safeId . '_' . time() . '_' . substr(md5((string)mt_rand()), 0, 6) . '.' . $ext;
+    $destPath = $uploadDir . '/' . $filename;
+    if (@file_put_contents($destPath, $bin) === false) {
+        return ['ok' => false, 'code' => 500, 'message' => 'Gagal menyimpan file logo ke server.'];
+    }
+    return ['ok' => true, 'url' => '/uploads/logos/' . $filename];
+}
+
 function normalize_email_alias(string $email): string {
     $clean = strtolower(trim($email));
     if ($clean === 'superadmin@gmedia.id' || $clean === 'academygmedia') {
@@ -1488,34 +1521,192 @@ if ($method === 'POST') {
         exit;
     }
 
+    if ($action === 'upload_business_logo') {
+        $actingUser = require_auth($state);
+        $rawImg = (string)($payload['imageBase64'] ?? $payload['logoDataUrl'] ?? '');
+        $resLogo = save_business_logo_data_url($rawImg, (string)$actingUser['id']);
+        if (!$resLogo['ok']) {
+            http_response_code($resLogo['code']);
+            echo json_encode(['status' => 'error', 'message' => $resLogo['message']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        }
+        echo json_encode(['status' => 'ok', 'logoUrl' => $resLogo['url']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    if ($action === 'delete_business') {
+        $actingUser = require_auth($state);
+        $targetId = clean_text((string)($payload['id'] ?? ''), 120);
+        if ($targetId === '') {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'ID bisnis wajib diisi.']);
+            exit;
+        }
+        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'superadmin'], true);
+        if (!isset($state['submissions']) || !is_array($state['submissions'])) {
+            $state['submissions'] = [];
+        }
+        $next = [];
+        $deleted = false;
+        foreach ($state['submissions'] as $item) {
+            $sameId = ((string)($item['id'] ?? '') === $targetId);
+            $isOwner = ((string)($item['ownerId'] ?? '') === (string)$actingUser['id'])
+                || (strtolower((string)($item['ownerEmail'] ?? '')) === strtolower((string)($actingUser['email'] ?? '')));
+            if ($sameId && ($isOwner || $isAdmin)) {
+                $deleted = true;
+                continue;
+            }
+            $next[] = $item;
+        }
+        if ($deleted) {
+            $state['submissions'] = $next;
+            save_state($state);
+        }
+        echo json_encode(['status' => 'ok', 'deleted' => $deleted, 'data' => scope_state_for_user($state, $actingUser)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     if ($action === 'create_submission' || $action === 'submit_business') {
         $actingUser = require_auth($state);
         $sub = is_array($payload['submission'] ?? null) ? $payload['submission'] : $payload;
+        $editId = clean_text((string)($sub['id'] ?? ''), 120);
         $founderName = clean_text((string)($sub['founderName'] ?? $actingUser['name'] ?? ''), 100);
-        $startupName = clean_text((string)($sub['startupName'] ?? $sub['companyName'] ?? ''), 120);
-        $category = clean_text((string)($sub['category'] ?? 'Teknologi & AI'), 80);
-        $stage = clean_text((string)($sub['stage'] ?? ($sub['city'] ?? 'MVP Meluncur')), 80);
+        $startupName = clean_text((string)($sub['startupName'] ?? $sub['companyName'] ?? $sub['brandName'] ?? ''), 120);
+        $legalName = clean_text((string)($sub['legalName'] ?? $sub['entityName'] ?? ''), 140);
+        $category = clean_text((string)($sub['category'] ?? 'Teknologi, Software & AI'), 80);
+        $businessModel = clean_text((string)($sub['businessModel'] ?? 'B2B (Business-to-Business)'), 80);
+        $position = clean_text((string)($sub['position'] ?? 'Founder & Owner'), 80);
+        $city = clean_text((string)($sub['city'] ?? $sub['stage'] ?? 'Indonesia'), 80);
         $batch = clamp_batch($sub['batch'] ?? ($actingUser['batch'] ?? 10));
-        $description = clean_text((string)($sub['description'] ?? ''), 500);
-        if ($founderName !== '' && $startupName !== '') {
-            $newSub = [
+        $description = clean_text((string)($sub['description'] ?? ''), 800);
+        $website = clean_text((string)($sub['website'] ?? $sub['websiteUrl'] ?? ''), 200);
+        $instagramBusiness = clean_text((string)($sub['instagramBusiness'] ?? ''), 120);
+        $tiktokBusiness = clean_text((string)($sub['tiktokBusiness'] ?? ''), 120);
+        $logoUrl = clean_text((string)($sub['logoUrl'] ?? ''), 255);
+        $isPrimary = !empty($sub['isPrimary']);
+
+        if ($startupName === '') {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'Nama Brand / Usaha wajib diisi.']);
+            exit;
+        }
+
+        if (!isset($state['submissions']) || !is_array($state['submissions'])) {
+            $state['submissions'] = [];
+        }
+
+        if ($isPrimary) {
+            foreach ($state['submissions'] as &$existingItem) {
+                $sameOwner = ((string)($existingItem['ownerId'] ?? '') === (string)$actingUser['id'])
+                    || (strtolower((string)($existingItem['ownerEmail'] ?? '')) === strtolower((string)($actingUser['email'] ?? '')));
+                if ($sameOwner) {
+                    $existingItem['isPrimary'] = false;
+                }
+            }
+            unset($existingItem);
+        }
+
+        $savedSub = null;
+        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'superadmin'], true);
+        if ($editId !== '') {
+            foreach ($state['submissions'] as &$existingItem) {
+                $sameId = ((string)($existingItem['id'] ?? '') === $editId);
+                $sameOwner = ((string)($existingItem['ownerId'] ?? '') === (string)$actingUser['id'])
+                    || (strtolower((string)($existingItem['ownerEmail'] ?? '')) === strtolower((string)($actingUser['email'] ?? '')));
+                if ($sameId && ($sameOwner || $isAdmin)) {
+                    $existingItem['founderName'] = $founderName;
+                    $existingItem['startupName'] = $startupName;
+                    $existingItem['companyName'] = $startupName;
+                    $existingItem['legalName'] = $legalName;
+                    $existingItem['category'] = $category;
+                    $existingItem['businessModel'] = $businessModel;
+                    $existingItem['position'] = $position;
+                    $existingItem['city'] = $city;
+                    $existingItem['stage'] = $city;
+                    $existingItem['batch'] = $batch;
+                    $existingItem['description'] = $description;
+                    $existingItem['website'] = $website;
+                    $existingItem['instagramBusiness'] = $instagramBusiness;
+                    $existingItem['tiktokBusiness'] = $tiktokBusiness;
+                    if ($logoUrl !== '') {
+                        $existingItem['logoUrl'] = $logoUrl;
+                    }
+                    $existingItem['isPrimary'] = $isPrimary;
+                    $existingItem['status'] = 'approved';
+                    $existingItem['updatedAt'] = date('d M Y H:i');
+                    $savedSub = $existingItem;
+                    break;
+                }
+            }
+            unset($existingItem);
+        }
+
+        if ($savedSub === null) {
+            $savedSub = [
                 'id' => generate_secure_id('sub'),
+                'ownerId' => (string)$actingUser['id'],
+                'ownerEmail' => (string)($actingUser['email'] ?? ''),
                 'founderName' => $founderName,
                 'startupName' => $startupName,
+                'companyName' => $startupName,
+                'legalName' => $legalName,
                 'category' => $category,
-                'stage' => $stage,
+                'businessModel' => $businessModel,
+                'position' => $position,
+                'city' => $city,
+                'stage' => $city,
                 'batch' => $batch,
                 'submittedAt' => date('d M Y H:i'),
                 'description' => $description,
-                'status' => 'pending',
+                'website' => $website,
+                'instagramBusiness' => $instagramBusiness,
+                'tiktokBusiness' => $tiktokBusiness,
+                'logoUrl' => $logoUrl,
+                'isPrimary' => $isPrimary,
+                'status' => 'approved',
             ];
-            if (!isset($state['submissions']) || !is_array($state['submissions'])) {
-                $state['submissions'] = [];
-            }
-            array_unshift($state['submissions'], $newSub);
-            save_state($state);
+            array_unshift($state['submissions'], $savedSub);
         }
-        echo json_encode(['status' => 'ok', 'data' => scope_state_for_user($state, $actingUser)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        $updatedUser = $actingUser;
+        if ($isPrimary) {
+            foreach ($state['users'] as &$u) {
+                if ((string)($u['id'] ?? '') === (string)$actingUser['id']) {
+                    $u['company'] = $startupName;
+                    if ($legalName !== '') $u['entityName'] = $legalName;
+                    if ($category !== '') $u['sector'] = $category;
+                    if ($businessModel !== '') $u['businessModel'] = $businessModel;
+                    if ($position !== '') $u['position'] = $position;
+                    if ($city !== '') $u['city'] = $city;
+                    if ($website !== '') $u['website'] = $website;
+                    if ($instagramBusiness !== '') $u['instagramBusiness'] = $instagramBusiness;
+                    if ($tiktokBusiness !== '') $u['tiktok'] = $tiktokBusiness;
+                    if ($logoUrl !== '') $u['businessLogoUrl'] = $logoUrl;
+                    $updatedUser = $u;
+                }
+            }
+            unset($u);
+            foreach ($state['founders'] as &$f) {
+                if ((string)($f['id'] ?? '') === (string)$actingUser['id']) {
+                    $f['company'] = $startupName;
+                    if ($legalName !== '') $f['entityName'] = $legalName;
+                    if ($category !== '') $f['sector'] = $category;
+                    if ($businessModel !== '') $f['businessModel'] = $businessModel;
+                    if ($position !== '') $f['position'] = $position;
+                    if ($city !== '') $f['city'] = $city;
+                    if ($website !== '') $f['website'] = $website;
+                    if ($instagramBusiness !== '') $f['instagramBusiness'] = $instagramBusiness;
+                    if ($tiktokBusiness !== '') $f['tiktok'] = $tiktokBusiness;
+                    if ($logoUrl !== '') $f['businessLogoUrl'] = $logoUrl;
+                }
+            }
+            unset($f);
+        }
+
+        save_state($state);
+        $updatedUser['mustChangePassword'] = compute_must_change_password($updatedUser);
+        unset($updatedUser['passwordHash']);
+        echo json_encode(['status' => 'ok', 'business' => $savedSub, 'user' => $updatedUser, 'data' => scope_state_for_user($state, $actingUser)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }
 
