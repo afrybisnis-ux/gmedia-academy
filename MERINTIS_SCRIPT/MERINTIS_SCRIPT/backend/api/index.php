@@ -715,10 +715,17 @@ function scope_state_for_user(array $state, ?array $currentUser): array {
         ));
     } else {
         $clean['collabRequests'] = [];
-        $clean['submissions'] = array_values(array_filter(
-            $clean['submissions'] ?? [],
-            fn($s) => ($s['status'] ?? '') === 'approved'
-        ));
+        $guestSubmissions = [];
+        foreach (($clean['submissions'] ?? []) as $s) {
+            if (($s['status'] ?? '') !== 'approved') {
+                continue;
+            }
+            $s['whatsappBusiness'] = '';
+            $s['emailBusiness'] = '';
+            $s['ownerEmail'] = '';
+            $guestSubmissions[] = $s;
+        }
+        $clean['submissions'] = $guestSubmissions;
     }
 
     return $clean;
@@ -786,6 +793,72 @@ function save_avatar_data_url(string $rawImg, string $userId): array {
         return ['ok' => false, 'code' => 500, 'message' => 'Gagal menyimpan file foto ke server.'];
     }
     return ['ok' => true, 'url' => '/uploads/avatars/' . $filename];
+}
+
+function save_business_logo_data_url(string $rawImg, string $userId): array {
+    if (!preg_match('#^data:image/(png|jpeg|jpg|webp);base64,(.+)$#i', $rawImg, $m)) {
+        return ['ok' => false, 'code' => 400, 'message' => 'Format logo harus PNG, JPG, atau WEBP.'];
+    }
+    $bin = base64_decode($m[2], true);
+    if ($bin === false || strlen($bin) === 0 || strlen($bin) > 3 * 1024 * 1024) {
+        return ['ok' => false, 'code' => 400, 'message' => 'Ukuran logo maksimal 3 MB.'];
+    }
+    $info = @getimagesizefromstring($bin);
+    if ($info === false || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_WEBP], true)) {
+        return ['ok' => false, 'code' => 400, 'message' => 'File logo bukan gambar yang valid.'];
+    }
+    $extMap = [IMAGETYPE_PNG => 'png', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_WEBP => 'webp'];
+    $ext = $extMap[$info[2]] ?? 'png';
+
+    $uploadDir = dirname(__DIR__) . '/uploads/logos';
+    if (!is_dir($uploadDir)) {
+        @mkdir($uploadDir, 0755, true);
+    }
+    $htaccessPath = dirname(__DIR__) . '/uploads/.htaccess';
+    if (!file_exists($htaccessPath)) {
+        @file_put_contents($htaccessPath, "Options -Indexes -ExecCGI\n<FilesMatch \"\\.(php|php8|phtml|pl|py|jsp|asp|sh|cgi)$\">\n  Require all denied\n</FilesMatch>\n");
+    }
+
+    $safeId = preg_replace('/[^a-zA-Z0-9_-]/', '', $userId);
+    $filename = 'logo_' . $safeId . '_' . time() . '_' . substr(md5((string)mt_rand()), 0, 6) . '.' . $ext;
+    $destPath = $uploadDir . '/' . $filename;
+    if (@file_put_contents($destPath, $bin) === false) {
+        return ['ok' => false, 'code' => 500, 'message' => 'Gagal menyimpan file logo ke server.'];
+    }
+    return ['ok' => true, 'url' => '/uploads/logos/' . $filename];
+}
+
+function save_portfolio_image_data_url(string $rawImg, string $userId): array {
+    if (!preg_match('#^data:image/(png|jpeg|jpg|webp);base64,(.+)$#i', $rawImg, $m)) {
+        return ['ok' => false, 'code' => 400, 'message' => 'Format gambar proyek harus PNG, JPG, atau WEBP.'];
+    }
+    $bin = base64_decode($m[2], true);
+    if ($bin === false || strlen($bin) === 0 || strlen($bin) > 2 * 1024 * 1024) {
+        return ['ok' => false, 'code' => 400, 'message' => 'Ukuran gambar proyek maksimal 2 MB.'];
+    }
+    $info = @getimagesizefromstring($bin);
+    if ($info === false || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_WEBP], true)) {
+        return ['ok' => false, 'code' => 400, 'message' => 'File gambar proyek bukan gambar yang valid.'];
+    }
+    $extMap = [IMAGETYPE_PNG => 'png', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_WEBP => 'webp'];
+    $ext = $extMap[$info[2]] ?? 'jpg';
+
+    $uploadDir = dirname(__DIR__) . '/uploads/portfolio';
+    if (!is_dir($uploadDir)) {
+        @mkdir($uploadDir, 0755, true);
+    }
+    $htaccessPath = dirname(__DIR__) . '/uploads/.htaccess';
+    if (!file_exists($htaccessPath)) {
+        @file_put_contents($htaccessPath, "Options -Indexes -ExecCGI\n<FilesMatch \"\\.(php|php8|phtml|pl|py|jsp|asp|sh|cgi)$\">\n  Require all denied\n</FilesMatch>\n");
+    }
+
+    $safeId = preg_replace('/[^a-zA-Z0-9_-]/', '', $userId);
+    $filename = 'pf_' . $safeId . '_' . time() . '_' . substr(md5((string)mt_rand()), 0, 6) . '.' . $ext;
+    $destPath = $uploadDir . '/' . $filename;
+    if (@file_put_contents($destPath, $bin) === false) {
+        return ['ok' => false, 'code' => 500, 'message' => 'Gagal menyimpan gambar proyek ke server.'];
+    }
+    return ['ok' => true, 'url' => '/uploads/portfolio/' . $filename];
 }
 
 function normalize_email_alias(string $email): string {
@@ -1488,34 +1561,390 @@ if ($method === 'POST') {
         exit;
     }
 
+    if ($action === 'upload_business_logo') {
+        $actingUser = require_auth($state);
+        $rawImg = (string)($payload['imageBase64'] ?? $payload['logoDataUrl'] ?? '');
+        $resLogo = save_business_logo_data_url($rawImg, (string)$actingUser['id']);
+        if (!$resLogo['ok']) {
+            http_response_code($resLogo['code']);
+            echo json_encode(['status' => 'error', 'message' => $resLogo['message']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        }
+        echo json_encode(['status' => 'ok', 'logoUrl' => $resLogo['url']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    if ($action === 'upload_portfolio_image') {
+        $actingUser = require_auth($state);
+        $rawImg = (string)($payload['imageBase64'] ?? $payload['imageDataUrl'] ?? '');
+        $resImg = save_portfolio_image_data_url($rawImg, (string)$actingUser['id']);
+        if (!$resImg['ok']) {
+            http_response_code($resImg['code']);
+            echo json_encode(['status' => 'error', 'message' => $resImg['message']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        }
+        echo json_encode(['status' => 'ok', 'imageUrl' => $resImg['url']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    if ($action === 'delete_business') {
+        $actingUser = require_auth($state);
+        $targetId = clean_text((string)($payload['id'] ?? ''), 120);
+        if ($targetId === '') {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'ID bisnis wajib diisi.']);
+            exit;
+        }
+        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'super_admin'], true);
+        if (!isset($state['submissions']) || !is_array($state['submissions'])) {
+            $state['submissions'] = [];
+        }
+        $next = [];
+        $deleted = false;
+        foreach ($state['submissions'] as $item) {
+            $sameId = ((string)($item['id'] ?? '') === $targetId);
+            $isOwner = ((string)($item['ownerId'] ?? '') === (string)$actingUser['id'])
+                || (strtolower((string)($item['ownerEmail'] ?? '')) === strtolower((string)($actingUser['email'] ?? '')));
+            if ($sameId && ($isOwner || $isAdmin)) {
+                $deleted = true;
+                continue;
+            }
+            $next[] = $item;
+        }
+        if ($deleted) {
+            $state['submissions'] = $next;
+            save_state($state);
+        }
+        echo json_encode(['status' => 'ok', 'deleted' => $deleted, 'data' => scope_state_for_user($state, $actingUser)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     if ($action === 'create_submission' || $action === 'submit_business') {
         $actingUser = require_auth($state);
         $sub = is_array($payload['submission'] ?? null) ? $payload['submission'] : $payload;
+        $editId = clean_text((string)($sub['id'] ?? ''), 120);
         $founderName = clean_text((string)($sub['founderName'] ?? $actingUser['name'] ?? ''), 100);
-        $startupName = clean_text((string)($sub['startupName'] ?? $sub['companyName'] ?? ''), 120);
-        $category = clean_text((string)($sub['category'] ?? 'Teknologi & AI'), 80);
-        $stage = clean_text((string)($sub['stage'] ?? ($sub['city'] ?? 'MVP Meluncur')), 80);
+        $startupName = clean_text((string)($sub['startupName'] ?? $sub['companyName'] ?? $sub['brandName'] ?? ''), 120);
+        $legalName = clean_text((string)($sub['legalName'] ?? $sub['entityName'] ?? ''), 140);
+        $category = clean_text((string)($sub['category'] ?? 'Teknologi, Software & AI'), 80);
+        $businessModel = clean_text((string)($sub['businessModel'] ?? 'B2B (Business-to-Business)'), 80);
+        $position = clean_text((string)($sub['position'] ?? 'Founder & Owner'), 80);
+        $city = clean_text((string)($sub['city'] ?? $sub['stage'] ?? 'Indonesia'), 80);
         $batch = clamp_batch($sub['batch'] ?? ($actingUser['batch'] ?? 10));
-        $description = clean_text((string)($sub['description'] ?? ''), 500);
-        if ($founderName !== '' && $startupName !== '') {
-            $newSub = [
+        $description = clean_text((string)($sub['description'] ?? ''), 800);
+        $website = clean_text((string)($sub['website'] ?? $sub['websiteUrl'] ?? ''), 200);
+        $instagramBusiness = clean_text((string)($sub['instagramBusiness'] ?? ''), 120);
+        $tiktokBusiness = clean_text((string)($sub['tiktokBusiness'] ?? ''), 120);
+        $whatsappBusiness = clean_text((string)($sub['whatsappBusiness'] ?? ''), 40);
+        $emailBusiness = clean_text((string)($sub['emailBusiness'] ?? ''), 120);
+        $logoUrl = clean_text((string)($sub['logoUrl'] ?? ''), 255);
+        $isPrimary = !empty($sub['isPrimary']);
+        $tagline = clean_text((string)($sub['tagline'] ?? ''), 140);
+        $rawFoundedYear = clean_text((string)($sub['foundedYear'] ?? ''), 10);
+        $foundedYear = preg_match('/^\d{4}$/', $rawFoundedYear) ? $rawFoundedYear : '';
+        $teamSize = clean_text((string)($sub['teamSize'] ?? ''), 40);
+        $rawHighlights = is_array($sub['highlights'] ?? null) ? $sub['highlights'] : [];
+        $highlights = [];
+        foreach (array_slice($rawHighlights, 0, 4) as $hl) {
+            if (!is_string($hl)) continue;
+            $cleanHl = clean_text($hl, 80);
+            if ($cleanHl !== '') {
+                $highlights[] = $cleanHl;
+            }
+        }
+        $rawCatalog = is_array($sub['catalogItems'] ?? null) ? $sub['catalogItems'] : [];
+        $catalogItems = [];
+        foreach (array_slice($rawCatalog, 0, 6) as $ci) {
+            if (!is_array($ci)) continue;
+            $cName = clean_text((string)($ci['name'] ?? ''), 100);
+            if ($cName === '') continue;
+            $catalogItems[] = [
+                'name' => $cName,
+                'price' => clean_text((string)($ci['price'] ?? ''), 60),
+                'description' => clean_text((string)($ci['description'] ?? ''), 220),
+            ];
+        }
+        $rawPortfolio = is_array($sub['portfolioItems'] ?? null) ? $sub['portfolioItems'] : [];
+        $portfolioItems = [];
+        foreach (array_slice($rawPortfolio, 0, 6) as $pi) {
+            if (!is_array($pi)) continue;
+            $pTitle = clean_text((string)($pi['title'] ?? ''), 120);
+            if ($pTitle === '') continue;
+            $pImgRaw = clean_text((string)($pi['imageUrl'] ?? ''), 255);
+            $pImg = (strpos($pImgRaw, '/uploads/portfolio/') === 0) ? $pImgRaw : sanitize_http_url($pImgRaw, 255);
+            $portfolioItems[] = [
+                'id' => clean_text((string)($pi['id'] ?? ''), 60) ?: generate_secure_id('pf'),
+                'title' => $pTitle,
+                'clientName' => clean_text((string)($pi['clientName'] ?? ''), 100),
+                'year' => clean_text((string)($pi['year'] ?? ''), 10),
+                'resultSummary' => clean_text((string)($pi['resultSummary'] ?? ''), 280),
+                'imageUrl' => $pImg,
+                'projectUrl' => sanitize_http_url((string)($pi['projectUrl'] ?? ''), 250),
+            ];
+        }
+
+        if ($startupName === '') {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'Nama Brand / Usaha wajib diisi.']);
+            exit;
+        }
+
+        if (!isset($state['submissions']) || !is_array($state['submissions'])) {
+            $state['submissions'] = [];
+        }
+
+        if ($isPrimary) {
+            foreach ($state['submissions'] as &$existingItem) {
+                $sameOwner = ((string)($existingItem['ownerId'] ?? '') === (string)$actingUser['id'])
+                    || (strtolower((string)($existingItem['ownerEmail'] ?? '')) === strtolower((string)($actingUser['email'] ?? '')));
+                if ($sameOwner) {
+                    $existingItem['isPrimary'] = false;
+                }
+            }
+            unset($existingItem);
+        }
+
+        $savedSub = null;
+        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'super_admin'], true);
+        if ($editId !== '') {
+            foreach ($state['submissions'] as &$existingItem) {
+                $sameId = ((string)($existingItem['id'] ?? '') === $editId);
+                $sameOwner = ((string)($existingItem['ownerId'] ?? '') === (string)$actingUser['id'])
+                    || (strtolower((string)($existingItem['ownerEmail'] ?? '')) === strtolower((string)($actingUser['email'] ?? '')));
+                if ($sameId && ($sameOwner || $isAdmin)) {
+                    $existingItem['founderName'] = $founderName;
+                    $existingItem['startupName'] = $startupName;
+                    $existingItem['companyName'] = $startupName;
+                    $existingItem['legalName'] = $legalName;
+                    $existingItem['category'] = $category;
+                    $existingItem['businessModel'] = $businessModel;
+                    $existingItem['position'] = $position;
+                    $existingItem['city'] = $city;
+                    $existingItem['stage'] = $city;
+                    $existingItem['batch'] = $batch;
+                    $existingItem['description'] = $description;
+                    $existingItem['website'] = $website;
+                    $existingItem['instagramBusiness'] = $instagramBusiness;
+                    $existingItem['tiktokBusiness'] = $tiktokBusiness;
+                    $existingItem['whatsappBusiness'] = $whatsappBusiness;
+                    $existingItem['emailBusiness'] = $emailBusiness;
+                    $existingItem['tagline'] = $tagline;
+                    $existingItem['foundedYear'] = $foundedYear;
+                    $existingItem['teamSize'] = $teamSize;
+                    $existingItem['highlights'] = $highlights;
+                    $existingItem['catalogItems'] = $catalogItems;
+                    $existingItem['portfolioItems'] = $portfolioItems;
+                    if (!isset($existingItem['endorsements']) || !is_array($existingItem['endorsements'])) {
+                        $existingItem['endorsements'] = [];
+                    }
+                    if ($logoUrl !== '') {
+                        $existingItem['logoUrl'] = $logoUrl;
+                    }
+                    $existingItem['isPrimary'] = $isPrimary;
+                    $existingItem['status'] = 'approved';
+                    $existingItem['updatedAt'] = date('d M Y H:i');
+                    $savedSub = $existingItem;
+                    break;
+                }
+            }
+            unset($existingItem);
+        }
+
+        if ($savedSub === null) {
+            $savedSub = [
                 'id' => generate_secure_id('sub'),
+                'ownerId' => (string)$actingUser['id'],
+                'ownerEmail' => (string)($actingUser['email'] ?? ''),
                 'founderName' => $founderName,
                 'startupName' => $startupName,
+                'companyName' => $startupName,
+                'legalName' => $legalName,
                 'category' => $category,
-                'stage' => $stage,
+                'businessModel' => $businessModel,
+                'position' => $position,
+                'city' => $city,
+                'stage' => $city,
                 'batch' => $batch,
                 'submittedAt' => date('d M Y H:i'),
                 'description' => $description,
-                'status' => 'pending',
+                'website' => $website,
+                'instagramBusiness' => $instagramBusiness,
+                'tiktokBusiness' => $tiktokBusiness,
+                'whatsappBusiness' => $whatsappBusiness,
+                'emailBusiness' => $emailBusiness,
+                'tagline' => $tagline,
+                'foundedYear' => $foundedYear,
+                'teamSize' => $teamSize,
+                'highlights' => $highlights,
+                'catalogItems' => $catalogItems,
+                'portfolioItems' => $portfolioItems,
+                'endorsements' => [],
+                'logoUrl' => $logoUrl,
+                'isPrimary' => $isPrimary,
+                'status' => 'approved',
             ];
-            if (!isset($state['submissions']) || !is_array($state['submissions'])) {
-                $state['submissions'] = [];
+            array_unshift($state['submissions'], $savedSub);
+        }
+
+        $updatedUser = $actingUser;
+        if ($isPrimary) {
+            foreach ($state['users'] as &$u) {
+                if ((string)($u['id'] ?? '') === (string)$actingUser['id']) {
+                    $u['company'] = $startupName;
+                    if ($legalName !== '') $u['entityName'] = $legalName;
+                    if ($category !== '') $u['sector'] = $category;
+                    if ($businessModel !== '') $u['businessModel'] = $businessModel;
+                    if ($position !== '') $u['position'] = $position;
+                    if ($city !== '') $u['city'] = $city;
+                    if ($website !== '') $u['website'] = $website;
+                    if ($instagramBusiness !== '') $u['instagramBusiness'] = $instagramBusiness;
+                    if ($tiktokBusiness !== '') $u['tiktok'] = $tiktokBusiness;
+                    if ($logoUrl !== '') $u['businessLogoUrl'] = $logoUrl;
+                    $updatedUser = $u;
+                }
             }
-            array_unshift($state['submissions'], $newSub);
+            unset($u);
+            foreach ($state['founders'] as &$f) {
+                if ((string)($f['id'] ?? '') === (string)$actingUser['id']) {
+                    $f['company'] = $startupName;
+                    if ($legalName !== '') $f['entityName'] = $legalName;
+                    if ($category !== '') $f['sector'] = $category;
+                    if ($businessModel !== '') $f['businessModel'] = $businessModel;
+                    if ($position !== '') $f['position'] = $position;
+                    if ($city !== '') $f['city'] = $city;
+                    if ($website !== '') $f['website'] = $website;
+                    if ($instagramBusiness !== '') $f['instagramBusiness'] = $instagramBusiness;
+                    if ($tiktokBusiness !== '') $f['tiktok'] = $tiktokBusiness;
+                    if ($logoUrl !== '') $f['businessLogoUrl'] = $logoUrl;
+                }
+            }
+            unset($f);
+        }
+
+        save_state($state);
+        $updatedUser['mustChangePassword'] = compute_must_change_password($updatedUser);
+        unset($updatedUser['passwordHash']);
+        echo json_encode(['status' => 'ok', 'business' => $savedSub, 'user' => $updatedUser, 'data' => scope_state_for_user($state, $actingUser)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    if ($action === 'add_endorsement') {
+        $actingUser = require_auth($state);
+        $businessId = clean_text((string)($payload['businessId'] ?? ''), 120);
+        $message = clean_text((string)($payload['message'] ?? ''), 300);
+        $msgLen = function_exists('mb_strlen') ? mb_strlen($message, 'UTF-8') : strlen($message);
+        if ($businessId === '' || $msgLen < 10) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'Pesan endorsement minimal 10 karakter (maksimal 300 karakter).']);
+            exit;
+        }
+        if (!isset($state['submissions']) || !is_array($state['submissions'])) {
+            $state['submissions'] = [];
+        }
+        $found = false;
+        $savedEndorsement = null;
+        foreach ($state['submissions'] as &$biz) {
+            if ((string)($biz['id'] ?? '') !== $businessId || ($biz['status'] ?? '') !== 'approved') {
+                continue;
+            }
+            $found = true;
+            $isOwner = ((string)($biz['ownerId'] ?? '') === (string)$actingUser['id'])
+                || (strtolower((string)($biz['ownerEmail'] ?? '')) !== '' && strtolower((string)($biz['ownerEmail'] ?? '')) === strtolower((string)($actingUser['email'] ?? '')));
+            if ($isOwner) {
+                http_response_code(403);
+                echo json_encode(['status' => 'error', 'message' => 'Anda tidak dapat memberikan endorsement pada bisnis milik sendiri.']);
+                exit;
+            }
+            if (!isset($biz['endorsements']) || !is_array($biz['endorsements'])) {
+                $biz['endorsements'] = [];
+            }
+            $updatedExisting = false;
+            foreach ($biz['endorsements'] as &$end) {
+                if ((string)($end['authorUserId'] ?? '') === (string)$actingUser['id']) {
+                    $end['authorName'] = clean_text((string)($actingUser['name'] ?? 'Member'), 100);
+                    $end['authorCompany'] = clean_text((string)($actingUser['company'] ?? 'Member Komunitas'), 120);
+                    $end['message'] = $message;
+                    $end['createdAt'] = date('d M Y');
+                    $savedEndorsement = $end;
+                    $updatedExisting = true;
+                    break;
+                }
+            }
+            unset($end);
+            if (!$updatedExisting) {
+                $savedEndorsement = [
+                    'id' => generate_secure_id('end'),
+                    'authorUserId' => (string)$actingUser['id'],
+                    'authorName' => clean_text((string)($actingUser['name'] ?? 'Member'), 100),
+                    'authorCompany' => clean_text((string)($actingUser['company'] ?? 'Member Komunitas'), 120),
+                    'message' => $message,
+                    'createdAt' => date('d M Y'),
+                ];
+                array_unshift($biz['endorsements'], $savedEndorsement);
+            }
+            break;
+        }
+        unset($biz);
+
+        if (!$found) {
+            http_response_code(404);
+            echo json_encode(['status' => 'error', 'message' => 'Bisnis tidak ditemukan.']);
+            exit;
+        }
+
+        save_state($state);
+        echo json_encode(['status' => 'ok', 'endorsement' => $savedEndorsement, 'data' => scope_state_for_user($state, $actingUser)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    if ($action === 'delete_endorsement') {
+        $actingUser = require_auth($state);
+        $businessId = clean_text((string)($payload['businessId'] ?? ''), 120);
+        $endorsementId = clean_text((string)($payload['endorsementId'] ?? ''), 120);
+        if ($businessId === '' || $endorsementId === '') {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'ID bisnis dan ID endorsement wajib diisi.']);
+            exit;
+        }
+        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'super_admin'], true);
+        $deleted = false;
+        $foundTarget = false;
+        foreach ($state['submissions'] as &$biz) {
+            if ((string)($biz['id'] ?? '') !== $businessId) {
+                continue;
+            }
+            $isBizOwner = ((string)($biz['ownerId'] ?? '') === (string)$actingUser['id'])
+                || (strtolower((string)($biz['ownerEmail'] ?? '')) !== '' && strtolower((string)($biz['ownerEmail'] ?? '')) === strtolower((string)($actingUser['email'] ?? '')));
+            $nextEnds = [];
+            foreach (($biz['endorsements'] ?? []) as $end) {
+                if ((string)($end['id'] ?? '') === $endorsementId) {
+                    $foundTarget = true;
+                    $isAuthor = ((string)($end['authorUserId'] ?? '') === (string)$actingUser['id']);
+                    if (!$isAuthor && !$isBizOwner && !$isAdmin) {
+                        http_response_code(403);
+                        echo json_encode(['status' => 'error', 'message' => 'Anda tidak memiliki izin menghapus endorsement ini.']);
+                        exit;
+                    }
+                    $deleted = true;
+                    continue;
+                }
+                $nextEnds[] = $end;
+            }
+            $biz['endorsements'] = $nextEnds;
+            break;
+        }
+        unset($biz);
+
+        if (!$foundTarget) {
+            http_response_code(404);
+            echo json_encode(['status' => 'error', 'message' => 'Endorsement tidak ditemukan.']);
+            exit;
+        }
+
+        if ($deleted) {
             save_state($state);
         }
-        echo json_encode(['status' => 'ok', 'data' => scope_state_for_user($state, $actingUser)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        echo json_encode(['status' => 'ok', 'deleted' => $deleted, 'data' => scope_state_for_user($state, $actingUser)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }
 

@@ -148,5 +148,41 @@ class Task1PortfolioApiTests(unittest.TestCase):
         self.assertNotIn("['admin', 'superadmin']", block)
 
 
+class Task2EndorsementApiTests(unittest.TestCase):
+    def setUp(self):
+        self.api = read_text(PUBLIC_API)
+
+    def test_add_endorsement_action_rules(self):
+        start = self.api.find("if ($action === 'add_endorsement')")
+        self.assertGreater(start, 0, "add_endorsement action missing")
+        end = self.api.find("if ($action === 'delete_endorsement')", start)
+        self.assertGreater(end, start, "delete_endorsement action missing")
+        block = self.api[start:end]
+
+        self.assertIn("require_auth($state)", block)
+        self.assertIn("mb_strlen", block)
+        self.assertIn("http_response_code(403)", block, "Must block self-endorsement with 403")
+        self.assertIn("authorUserId", block)
+        self.assertIn("authorName", block)
+        self.assertIn("authorCompany", block)
+        self.assertIn("generate_secure_id('end')", block)
+
+    def test_delete_endorsement_action_authorization(self):
+        start = self.api.find("if ($action === 'delete_endorsement')")
+        self.assertGreater(start, 0, "delete_endorsement action missing")
+        block = self.api[start : start + 2500]
+        self.assertIn("require_auth($state)", block)
+        self.assertIn("authorUserId", block)
+        self.assertIn("['admin', 'super_admin']", block)
+        self.assertIn("http_response_code(403)", block)
+
+    def test_backend_api_synced_with_public_api(self):
+        self.assertEqual(
+            read_text(PUBLIC_API),
+            read_text(BACKEND_API),
+            "backend/api/index.php must be synced with public_html/api/index.php",
+        )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

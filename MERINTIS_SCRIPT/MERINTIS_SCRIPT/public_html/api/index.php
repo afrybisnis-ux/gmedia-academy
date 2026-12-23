@@ -1828,6 +1828,126 @@ if ($method === 'POST') {
         exit;
     }
 
+    if ($action === 'add_endorsement') {
+        $actingUser = require_auth($state);
+        $businessId = clean_text((string)($payload['businessId'] ?? ''), 120);
+        $message = clean_text((string)($payload['message'] ?? ''), 300);
+        $msgLen = function_exists('mb_strlen') ? mb_strlen($message, 'UTF-8') : strlen($message);
+        if ($businessId === '' || $msgLen < 10) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'Pesan endorsement minimal 10 karakter (maksimal 300 karakter).']);
+            exit;
+        }
+        if (!isset($state['submissions']) || !is_array($state['submissions'])) {
+            $state['submissions'] = [];
+        }
+        $found = false;
+        $savedEndorsement = null;
+        foreach ($state['submissions'] as &$biz) {
+            if ((string)($biz['id'] ?? '') !== $businessId || ($biz['status'] ?? '') !== 'approved') {
+                continue;
+            }
+            $found = true;
+            $isOwner = ((string)($biz['ownerId'] ?? '') === (string)$actingUser['id'])
+                || (strtolower((string)($biz['ownerEmail'] ?? '')) !== '' && strtolower((string)($biz['ownerEmail'] ?? '')) === strtolower((string)($actingUser['email'] ?? '')));
+            if ($isOwner) {
+                http_response_code(403);
+                echo json_encode(['status' => 'error', 'message' => 'Anda tidak dapat memberikan endorsement pada bisnis milik sendiri.']);
+                exit;
+            }
+            if (!isset($biz['endorsements']) || !is_array($biz['endorsements'])) {
+                $biz['endorsements'] = [];
+            }
+            $updatedExisting = false;
+            foreach ($biz['endorsements'] as &$end) {
+                if ((string)($end['authorUserId'] ?? '') === (string)$actingUser['id']) {
+                    $end['authorName'] = clean_text((string)($actingUser['name'] ?? 'Member'), 100);
+                    $end['authorCompany'] = clean_text((string)($actingUser['company'] ?? 'Member Komunitas'), 120);
+                    $end['message'] = $message;
+                    $end['createdAt'] = date('d M Y');
+                    $savedEndorsement = $end;
+                    $updatedExisting = true;
+                    break;
+                }
+            }
+            unset($end);
+            if (!$updatedExisting) {
+                $savedEndorsement = [
+                    'id' => generate_secure_id('end'),
+                    'authorUserId' => (string)$actingUser['id'],
+                    'authorName' => clean_text((string)($actingUser['name'] ?? 'Member'), 100),
+                    'authorCompany' => clean_text((string)($actingUser['company'] ?? 'Member Komunitas'), 120),
+                    'message' => $message,
+                    'createdAt' => date('d M Y'),
+                ];
+                array_unshift($biz['endorsements'], $savedEndorsement);
+            }
+            break;
+        }
+        unset($biz);
+
+        if (!$found) {
+            http_response_code(404);
+            echo json_encode(['status' => 'error', 'message' => 'Bisnis tidak ditemukan.']);
+            exit;
+        }
+
+        save_state($state);
+        echo json_encode(['status' => 'ok', 'endorsement' => $savedEndorsement, 'data' => scope_state_for_user($state, $actingUser)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    if ($action === 'delete_endorsement') {
+        $actingUser = require_auth($state);
+        $businessId = clean_text((string)($payload['businessId'] ?? ''), 120);
+        $endorsementId = clean_text((string)($payload['endorsementId'] ?? ''), 120);
+        if ($businessId === '' || $endorsementId === '') {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'ID bisnis dan ID endorsement wajib diisi.']);
+            exit;
+        }
+        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'super_admin'], true);
+        $deleted = false;
+        $foundTarget = false;
+        foreach ($state['submissions'] as &$biz) {
+            if ((string)($biz['id'] ?? '') !== $businessId) {
+                continue;
+            }
+            $isBizOwner = ((string)($biz['ownerId'] ?? '') === (string)$actingUser['id'])
+                || (strtolower((string)($biz['ownerEmail'] ?? '')) !== '' && strtolower((string)($biz['ownerEmail'] ?? '')) === strtolower((string)($actingUser['email'] ?? '')));
+            $nextEnds = [];
+            foreach (($biz['endorsements'] ?? []) as $end) {
+                if ((string)($end['id'] ?? '') === $endorsementId) {
+                    $foundTarget = true;
+                    $isAuthor = ((string)($end['authorUserId'] ?? '') === (string)$actingUser['id']);
+                    if (!$isAuthor && !$isBizOwner && !$isAdmin) {
+                        http_response_code(403);
+                        echo json_encode(['status' => 'error', 'message' => 'Anda tidak memiliki izin menghapus endorsement ini.']);
+                        exit;
+                    }
+                    $deleted = true;
+                    continue;
+                }
+                $nextEnds[] = $end;
+            }
+            $biz['endorsements'] = $nextEnds;
+            break;
+        }
+        unset($biz);
+
+        if (!$foundTarget) {
+            http_response_code(404);
+            echo json_encode(['status' => 'error', 'message' => 'Endorsement tidak ditemukan.']);
+            exit;
+        }
+
+        if ($deleted) {
+            save_state($state);
+        }
+        echo json_encode(['status' => 'ok', 'deleted' => $deleted, 'data' => scope_state_for_user($state, $actingUser)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     if ($action === 'update_submission') {
         $actingUser = require_role($state, ['admin', 'super_admin']);
         $subId = clean_text((string)($payload['submissionId'] ?? ''), 60);
