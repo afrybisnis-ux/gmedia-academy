@@ -1,4 +1,4 @@
-const CACHE_NAME = "gmedia-pwa-v17";
+const CACHE_NAME = "gmedia-pwa-v18";
 const STATIC_ASSETS = [
   "/",
   "/dashboard/",
