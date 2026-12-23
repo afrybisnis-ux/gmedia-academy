@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portofolio Usaha — Komunitas Bisnis GMEDIA Academy</title>
+  <meta name="description" content="Profil dan portofolio usaha terkurasi anggota komunitas bisnis GMEDIA Academy / MERINTIS." />
+  <link rel="icon" href="/gmedia-favicon.png" type="image/png" />
+  <link rel="stylesheet" href="/business/portfolio/portfolio.css?v=20261223-2" />
+</head>
+<body>
+  <header class="pf-nav">
+    <div class="pf-container pf-nav-inner">
+      <a href="/business/" class="pf-brand">
+        <img src="/gmedia-navbar-logo.png" alt="GMEDIA Academy" class="pf-brand-logo" onerror="this.style.display='none'" />
+        <span class="pf-brand-fallback">KOMUNITAS BISNIS</span>
+      </a>
+      <nav class="pf-nav-actions" id="pf-nav-actions">
+        <a href="/business/" class="pf-btn pf-btn-ghost">← Direktori Bisnis</a>
+        <a href="/login/" class="pf-btn pf-btn-primary" id="pf-nav-auth-btn">Masuk Member</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pf-main">
+    <div class="pf-container">
+      <div id="pf-toast" class="pf-toast" role="status" aria-live="polite" hidden></div>
+      <div id="portfolio-root">
+        <div class="pf-card pf-loading">
+          <div class="pf-spinner"></div>
+          <p>Memuat portofolio usaha...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="pf-modal-backdrop" class="pf-modal-backdrop" hidden>
+    <div class="pf-modal" role="dialog" aria-modal="true" id="pf-modal-content"></div>
+  </div>
+
+  <footer class="pf-footer">
+    <div class="pf-container pf-footer-inner">
+      <span>© Komunitas Bisnis GMEDIA Academy • MERINTIS</span>
+      <a href="/business/">Jelajahi Semua Bisnis</a>
+    </div>
+  </footer>
+
+  <script src="/business/portfolio/portfolio.js?v=20261223-2" defer></script>
+</body>
+</html>
