@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""
+Verification suite for MERINTIS / GMEDIA Academy Business Portfolio Showcase.
+Runs under Python 3 (no external deps) to verify API contracts, PHP syntax balance,
+HTML/JS structure, and integration bridges.
+"""
+import os
+import re
+import sys
+import unittest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+PUBLIC_API = os.path.join(ROOT, "public_html", "api", "index.php")
+BACKEND_API = os.path.join(ROOT, "backend", "api", "index.php")
+
+
+def read_text(path: str) -> str:
+    with open(path, "r", encoding="utf-8") as f:
+        return f.read()
+
+
+def check_php_delimiter_balance(src: str) -> tuple[bool, str]:
+    """Lightweight lexer checking {}, (), [] balance outside strings/comments."""
+    stack = []
+    pairs = {"}": "{", ")": "(", "]": "["}
+    i = 0
+    n = len(src)
+    line = 1
+    in_single = False
+    in_double = False
+    in_line_comment = False
+    in_block_comment = False
+
+    while i < n:
+        ch = src[i]
+        nxt = src[i + 1] if i + 1 < n else ""
+
+        if ch == "\n":
+            line += 1
+            in_line_comment = False
+            i += 1
+            continue
+
+        if in_line_comment:
+            i += 1
+            continue
+
+        if in_block_comment:
+            if ch == "*" and nxt == "/":
+                in_block_comment = False
+                i += 2
+            else:
+                i += 1
+            continue
+
+        if in_single:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+            elif ch == "'":
+                in_single = False
+                i += 1
+            else:
+                i += 1
+            continue
+
+        if in_double:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+            elif ch == '"':
+                in_double = False
+                i += 1
+            else:
+                i += 1
+            continue
+
+        if ch == "/" and nxt == "/":
+            in_line_comment = True
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            in_block_comment = True
+            i += 2
+            continue
+        if ch == "'":
+            in_single = True
+            i += 1
+            continue
+        if ch == '"':
+            in_double = True
+            i += 1
+            continue
+
+        if ch in "{([":
+            stack.append((ch, line))
+        elif ch in "})]":
+            if not stack or stack[-1][0] != pairs[ch]:
+                return False, f"Mismatched {ch} at line {line}"
+            stack.pop()
+        i += 1
+
+    if in_single or in_double or in_block_comment:
+        return False, "Unclosed string or block comment at EOF"
+    if stack:
+        ch, ln = stack[-1]
+        return False, f"Unclosed {ch} opened at line {ln}"
+    return True, "OK"
+
+
+class Task1PortfolioApiTests(unittest.TestCase):
+    def setUp(self):
+        self.api = read_text(PUBLIC_API)
+
+    def test_php_delimiter_balance(self):
+        ok, msg = check_php_delimiter_balance(self.api)
+        self.assertTrue(ok, f"PHP syntax balance error: {msg}")
+
+    def test_guest_pii_stripping_on_submissions(self):
+        m = re.search(
+            r"if \(\$role === 'member' && \$currentUser !== null\).*?return \$clean;",
+            self.api,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(m, "scope_state_for_user member/guest block not found")
+        block = m.group(0)
+        guest_part = block.split("} else {", 1)[1]
+        self.assertIn("whatsappBusiness", guest_part, "Guest branch must strip whatsappBusiness")
+        self.assertIn("emailBusiness", guest_part, "Guest branch must strip emailBusiness")
+        self.assertIn("ownerEmail", guest_part, "Guest branch must strip ownerEmail")
+
+    def test_save_portfolio_image_helper_and_action(self):
+        self.assertIn("function save_portfolio_image_data_url(", self.api)
+        self.assertIn("2 * 1024 * 1024", self.api)
+        self.assertIn("/uploads/portfolio", self.api)
+        self.assertIn("if ($action === 'upload_portfolio_image')", self.api)
+
+    def test_submit_business_extended_portfolio_fields(self):
+        start = self.api.find("if ($action === 'create_submission' || $action === 'submit_business')")
+        end = self.api.find("if ($action === 'update_submission')", start)
+        self.assertGreater(start, 0)
+        self.assertGreater(end, start)
+        block = self.api[start:end]
+
+        for field in ["tagline", "foundedYear", "teamSize", "highlights", "portfolioItems", "endorsements"]:
+            self.assertIn(field, block, f"submit_business must handle {field}")
+
+        # Admin check must recognize super_admin (with underscore)
+        self.assertIn("['admin', 'super_admin']", block)
+        self.assertNotIn("['admin', 'superadmin']", block)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

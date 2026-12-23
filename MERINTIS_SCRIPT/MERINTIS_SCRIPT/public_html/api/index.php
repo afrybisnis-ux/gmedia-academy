@@ -715,10 +715,17 @@ function scope_state_for_user(array $state, ?array $currentUser): array {
         ));
     } else {
         $clean['collabRequests'] = [];
-        $clean['submissions'] = array_values(array_filter(
-            $clean['submissions'] ?? [],
-            fn($s) => ($s['status'] ?? '') === 'approved'
-        ));
+        $guestSubmissions = [];
+        foreach (($clean['submissions'] ?? []) as $s) {
+            if (($s['status'] ?? '') !== 'approved') {
+                continue;
+            }
+            $s['whatsappBusiness'] = '';
+            $s['emailBusiness'] = '';
+            $s['ownerEmail'] = '';
+            $guestSubmissions[] = $s;
+        }
+        $clean['submissions'] = $guestSubmissions;
     }
 
     return $clean;
@@ -819,6 +826,39 @@ function save_business_logo_data_url(string $rawImg, string $userId): array {
         return ['ok' => false, 'code' => 500, 'message' => 'Gagal menyimpan file logo ke server.'];
     }
     return ['ok' => true, 'url' => '/uploads/logos/' . $filename];
+}
+
+function save_portfolio_image_data_url(string $rawImg, string $userId): array {
+    if (!preg_match('#^data:image/(png|jpeg|jpg|webp);base64,(.+)$#i', $rawImg, $m)) {
+        return ['ok' => false, 'code' => 400, 'message' => 'Format gambar proyek harus PNG, JPG, atau WEBP.'];
+    }
+    $bin = base64_decode($m[2], true);
+    if ($bin === false || strlen($bin) === 0 || strlen($bin) > 2 * 1024 * 1024) {
+        return ['ok' => false, 'code' => 400, 'message' => 'Ukuran gambar proyek maksimal 2 MB.'];
+    }
+    $info = @getimagesizefromstring($bin);
+    if ($info === false || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_WEBP], true)) {
+        return ['ok' => false, 'code' => 400, 'message' => 'File gambar proyek bukan gambar yang valid.'];
+    }
+    $extMap = [IMAGETYPE_PNG => 'png', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_WEBP => 'webp'];
+    $ext = $extMap[$info[2]] ?? 'jpg';
+
+    $uploadDir = dirname(__DIR__) . '/uploads/portfolio';
+    if (!is_dir($uploadDir)) {
+        @mkdir($uploadDir, 0755, true);
+    }
+    $htaccessPath = dirname(__DIR__) . '/uploads/.htaccess';
+    if (!file_exists($htaccessPath)) {
+        @file_put_contents($htaccessPath, "Options -Indexes -ExecCGI\n<FilesMatch \"\\.(php|php8|phtml|pl|py|jsp|asp|sh|cgi)$\">\n  Require all denied\n</FilesMatch>\n");
+    }
+
+    $safeId = preg_replace('/[^a-zA-Z0-9_-]/', '', $userId);
+    $filename = 'pf_' . $safeId . '_' . time() . '_' . substr(md5((string)mt_rand()), 0, 6) . '.' . $ext;
+    $destPath = $uploadDir . '/' . $filename;
+    if (@file_put_contents($destPath, $bin) === false) {
+        return ['ok' => false, 'code' => 500, 'message' => 'Gagal menyimpan gambar proyek ke server.'];
+    }
+    return ['ok' => true, 'url' => '/uploads/portfolio/' . $filename];
 }
 
 function normalize_email_alias(string $email): string {
@@ -1534,6 +1574,19 @@ if ($method === 'POST') {
         exit;
     }
 
+    if ($action === 'upload_portfolio_image') {
+        $actingUser = require_auth($state);
+        $rawImg = (string)($payload['imageBase64'] ?? $payload['imageDataUrl'] ?? '');
+        $resImg = save_portfolio_image_data_url($rawImg, (string)$actingUser['id']);
+        if (!$resImg['ok']) {
+            http_response_code($resImg['code']);
+            echo json_encode(['status' => 'error', 'message' => $resImg['message']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        }
+        echo json_encode(['status' => 'ok', 'imageUrl' => $resImg['url']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     if ($action === 'delete_business') {
         $actingUser = require_auth($state);
         $targetId = clean_text((string)($payload['id'] ?? ''), 120);
@@ -1542,7 +1595,7 @@ if ($method === 'POST') {
             echo json_encode(['status' => 'error', 'message' => 'ID bisnis wajib diisi.']);
             exit;
         }
-        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'superadmin'], true);
+        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'super_admin'], true);
         if (!isset($state['submissions']) || !is_array($state['submissions'])) {
             $state['submissions'] = [];
         }
@@ -1586,6 +1639,19 @@ if ($method === 'POST') {
         $emailBusiness = clean_text((string)($sub['emailBusiness'] ?? ''), 120);
         $logoUrl = clean_text((string)($sub['logoUrl'] ?? ''), 255);
         $isPrimary = !empty($sub['isPrimary']);
+        $tagline = clean_text((string)($sub['tagline'] ?? ''), 140);
+        $rawFoundedYear = clean_text((string)($sub['foundedYear'] ?? ''), 10);
+        $foundedYear = preg_match('/^\d{4}$/', $rawFoundedYear) ? $rawFoundedYear : '';
+        $teamSize = clean_text((string)($sub['teamSize'] ?? ''), 40);
+        $rawHighlights = is_array($sub['highlights'] ?? null) ? $sub['highlights'] : [];
+        $highlights = [];
+        foreach (array_slice($rawHighlights, 0, 4) as $hl) {
+            if (!is_string($hl)) continue;
+            $cleanHl = clean_text($hl, 80);
+            if ($cleanHl !== '') {
+                $highlights[] = $cleanHl;
+            }
+        }
         $rawCatalog = is_array($sub['catalogItems'] ?? null) ? $sub['catalogItems'] : [];
         $catalogItems = [];
         foreach (array_slice($rawCatalog, 0, 6) as $ci) {
@@ -1596,6 +1662,24 @@ if ($method === 'POST') {
                 'name' => $cName,
                 'price' => clean_text((string)($ci['price'] ?? ''), 60),
                 'description' => clean_text((string)($ci['description'] ?? ''), 220),
+            ];
+        }
+        $rawPortfolio = is_array($sub['portfolioItems'] ?? null) ? $sub['portfolioItems'] : [];
+        $portfolioItems = [];
+        foreach (array_slice($rawPortfolio, 0, 6) as $pi) {
+            if (!is_array($pi)) continue;
+            $pTitle = clean_text((string)($pi['title'] ?? ''), 120);
+            if ($pTitle === '') continue;
+            $pImgRaw = clean_text((string)($pi['imageUrl'] ?? ''), 255);
+            $pImg = (strpos($pImgRaw, '/uploads/portfolio/') === 0) ? $pImgRaw : sanitize_http_url($pImgRaw, 255);
+            $portfolioItems[] = [
+                'id' => clean_text((string)($pi['id'] ?? ''), 60) ?: generate_secure_id('pf'),
+                'title' => $pTitle,
+                'clientName' => clean_text((string)($pi['clientName'] ?? ''), 100),
+                'year' => clean_text((string)($pi['year'] ?? ''), 10),
+                'resultSummary' => clean_text((string)($pi['resultSummary'] ?? ''), 280),
+                'imageUrl' => $pImg,
+                'projectUrl' => sanitize_http_url((string)($pi['projectUrl'] ?? ''), 250),
             ];
         }
 
@@ -1621,7 +1705,7 @@ if ($method === 'POST') {
         }
 
         $savedSub = null;
-        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'superadmin'], true);
+        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'super_admin'], true);
         if ($editId !== '') {
             foreach ($state['submissions'] as &$existingItem) {
                 $sameId = ((string)($existingItem['id'] ?? '') === $editId);
@@ -1644,7 +1728,15 @@ if ($method === 'POST') {
                     $existingItem['tiktokBusiness'] = $tiktokBusiness;
                     $existingItem['whatsappBusiness'] = $whatsappBusiness;
                     $existingItem['emailBusiness'] = $emailBusiness;
+                    $existingItem['tagline'] = $tagline;
+                    $existingItem['foundedYear'] = $foundedYear;
+                    $existingItem['teamSize'] = $teamSize;
+                    $existingItem['highlights'] = $highlights;
                     $existingItem['catalogItems'] = $catalogItems;
+                    $existingItem['portfolioItems'] = $portfolioItems;
+                    if (!isset($existingItem['endorsements']) || !is_array($existingItem['endorsements'])) {
+                        $existingItem['endorsements'] = [];
+                    }
                     if ($logoUrl !== '') {
                         $existingItem['logoUrl'] = $logoUrl;
                     }
@@ -1680,7 +1772,13 @@ if ($method === 'POST') {
                 'tiktokBusiness' => $tiktokBusiness,
                 'whatsappBusiness' => $whatsappBusiness,
                 'emailBusiness' => $emailBusiness,
+                'tagline' => $tagline,
+                'foundedYear' => $foundedYear,
+                'teamSize' => $teamSize,
+                'highlights' => $highlights,
                 'catalogItems' => $catalogItems,
+                'portfolioItems' => $portfolioItems,
+                'endorsements' => [],
                 'logoUrl' => $logoUrl,
                 'isPrimary' => $isPrimary,
                 'status' => 'approved',
