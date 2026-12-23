@@ -184,5 +184,42 @@ class Task2EndorsementApiTests(unittest.TestCase):
         )
 
 
+class Task3PortfolioPageTests(unittest.TestCase):
+    PORTFOLIO_DIR = os.path.join(ROOT, "public_html", "business", "portfolio")
+
+    def test_portfolio_files_exist(self):
+        for name in ["index.html", "portfolio.css", "portfolio.js"]:
+            path = os.path.join(self.PORTFOLIO_DIR, name)
+            self.assertTrue(os.path.isfile(path), f"Missing {path}")
+
+    def test_portfolio_html_structure(self):
+        html = read_text(os.path.join(self.PORTFOLIO_DIR, "index.html"))
+        self.assertIn("portfolio.css", html)
+        self.assertIn("portfolio.js", html)
+        self.assertIn("/business/", html)
+        self.assertIn('id="portfolio-root"', html)
+
+    def test_portfolio_js_contracts_and_security(self):
+        js = read_text(os.path.join(self.PORTFOLIO_DIR, "portfolio.js"))
+        ok, msg = check_php_delimiter_balance(js)
+        self.assertTrue(ok, f"JS delimiter balance error: {msg}")
+        for required in [
+            "URLSearchParams",
+            "/api/index.php",
+            "credentials",
+            "escapeHtml",
+            "Masuk sebagai Member untuk Melihat Kontak Bisnis",
+            "/login/",
+            "upload_portfolio_image",
+            "submit_business",
+            "add_endorsement",
+            "delete_endorsement",
+            "create_collab",
+            "Bagikan Link",
+            "Bisnis tidak ditemukan",
+        ]:
+            self.assertIn(required, js, f"portfolio.js missing required contract: {required}")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
