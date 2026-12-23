@@ -1693,10 +1693,29 @@ if ($method === 'POST') {
             $state['submissions'] = [];
         }
 
+        $savedSub = null;
+        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'super_admin'], true);
+        $targetOwnerId = (string)$actingUser['id'];
+        $targetOwnerEmail = strtolower((string)($actingUser['email'] ?? ''));
+
+        if ($editId !== '') {
+            foreach ($state['submissions'] as $probeItem) {
+                if ((string)($probeItem['id'] ?? '') === $editId) {
+                    $sameOwnerProbe = ((string)($probeItem['ownerId'] ?? '') === (string)$actingUser['id'])
+                        || (strtolower((string)($probeItem['ownerEmail'] ?? '')) !== '' && strtolower((string)($probeItem['ownerEmail'] ?? '')) === $targetOwnerEmail);
+                    if ($sameOwnerProbe || $isAdmin) {
+                        $targetOwnerId = (string)($probeItem['ownerId'] ?? $actingUser['id']);
+                        $targetOwnerEmail = strtolower((string)($probeItem['ownerEmail'] ?? $actingUser['email'] ?? ''));
+                    }
+                    break;
+                }
+            }
+        }
+
         if ($isPrimary) {
             foreach ($state['submissions'] as &$existingItem) {
-                $sameOwner = ((string)($existingItem['ownerId'] ?? '') === (string)$actingUser['id'])
-                    || (strtolower((string)($existingItem['ownerEmail'] ?? '')) === strtolower((string)($actingUser['email'] ?? '')));
+                $sameOwner = ($targetOwnerId !== '' && (string)($existingItem['ownerId'] ?? '') === $targetOwnerId)
+                    || ($targetOwnerEmail !== '' && strtolower((string)($existingItem['ownerEmail'] ?? '')) === $targetOwnerEmail);
                 if ($sameOwner) {
                     $existingItem['isPrimary'] = false;
                 }
@@ -1704,8 +1723,6 @@ if ($method === 'POST') {
             unset($existingItem);
         }
 
-        $savedSub = null;
-        $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'super_admin'], true);
         if ($editId !== '') {
             foreach ($state['submissions'] as &$existingItem) {
                 $sameId = ((string)($existingItem['id'] ?? '') === $editId);
@@ -1787,9 +1804,9 @@ if ($method === 'POST') {
         }
 
         $updatedUser = $actingUser;
-        if ($isPrimary) {
+        if ($isPrimary && $targetOwnerId !== '') {
             foreach ($state['users'] as &$u) {
-                if ((string)($u['id'] ?? '') === (string)$actingUser['id']) {
+                if ((string)($u['id'] ?? '') === $targetOwnerId) {
                     $u['company'] = $startupName;
                     if ($legalName !== '') $u['entityName'] = $legalName;
                     if ($category !== '') $u['sector'] = $category;
@@ -1800,12 +1817,14 @@ if ($method === 'POST') {
                     if ($instagramBusiness !== '') $u['instagramBusiness'] = $instagramBusiness;
                     if ($tiktokBusiness !== '') $u['tiktok'] = $tiktokBusiness;
                     if ($logoUrl !== '') $u['businessLogoUrl'] = $logoUrl;
-                    $updatedUser = $u;
+                    if ($targetOwnerId === (string)$actingUser['id']) {
+                        $updatedUser = $u;
+                    }
                 }
             }
             unset($u);
             foreach ($state['founders'] as &$f) {
-                if ((string)($f['id'] ?? '') === (string)$actingUser['id']) {
+                if ((string)($f['id'] ?? '') === $targetOwnerId) {
                     $f['company'] = $startupName;
                     if ($legalName !== '') $f['entityName'] = $legalName;
                     if ($category !== '') $f['sector'] = $category;
@@ -1905,6 +1924,9 @@ if ($method === 'POST') {
             http_response_code(400);
             echo json_encode(['status' => 'error', 'message' => 'ID bisnis dan ID endorsement wajib diisi.']);
             exit;
+        }
+        if (!isset($state['submissions']) || !is_array($state['submissions'])) {
+            $state['submissions'] = [];
         }
         $isAdmin = in_array($actingUser['role'] ?? '', ['admin', 'super_admin'], true);
         $deleted = false;

@@ -27,16 +27,25 @@
     if (!submissions.length) return;
     const headings = document.querySelectorAll("h2, h3, h4");
     headings.forEach(function (h) {
-      if (h.getAttribute("data-portfolio-linked") === "1") return;
       const match = findSubmissionByText(h.textContent);
       if (!match || !match.id) return;
       const card = h.closest("div.rounded-2xl, div.rounded-3xl, article") || h.parentElement;
-      if (!card || card.querySelector('a[data-portfolio-link="1"]')) return;
+      if (!card) return;
+      const targetHref = "/business/portfolio/?id=" + encodeURIComponent(match.id);
+      const existingLink = card.querySelector('a[data-portfolio-link="1"]');
+      if (existingLink) {
+        if (existingLink.getAttribute("data-portfolio-id") !== String(match.id)) {
+          existingLink.href = targetHref;
+          existingLink.setAttribute("data-portfolio-id", String(match.id));
+        }
+        return;
+      }
       h.setAttribute("data-portfolio-linked", "1");
 
       const link = document.createElement("a");
-      link.href = "/business/portfolio/?id=" + encodeURIComponent(match.id);
+      link.href = targetHref;
       link.setAttribute("data-portfolio-link", "1");
+      link.setAttribute("data-portfolio-id", String(match.id));
       link.textContent = "Lihat Portofolio →";
       link.style.cssText =
         "display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:6px 12px;" +
@@ -112,15 +121,19 @@
     try {
       const res = await fetch(API_URL, { credentials: "include" });
       const json = await res.json();
-      currentUser = json.currentUser || null;
+      currentUser = json.user || null;
       const data = json.data || json;
       submissions = Array.isArray(data.submissions) ? data.submissions : [];
-      runBridge();
 
       const observer = new MutationObserver(function () {
         clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(runBridge, 180);
+        debounceTimer = setTimeout(function () {
+          observer.disconnect();
+          runBridge();
+          observer.observe(document.body, { childList: true, subtree: true });
+        }, 180);
       });
+      runBridge();
       observer.observe(document.body, { childList: true, subtree: true });
     } catch (e) {
       // Fail silently so existing page behavior is never disrupted

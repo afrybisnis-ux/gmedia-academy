@@ -159,7 +159,7 @@
 
       actionBarHtml =
         '<div class="pf-action-group">' +
-          (!ownerSelf ? '<button type="button" class="pf-btn pf-btn-primary" id="btn-open-collab">Ajukan Kolaborasi B2B</button>' : '') +
+          (!ownerSelf && biz.ownerId ? '<button type="button" class="pf-btn pf-btn-primary" id="btn-open-collab">Ajukan Kolaborasi B2B</button>' : '') +
           (waHref ? '<a href="' + escapeHtml(waHref) + '" target="_blank" rel="noopener noreferrer" class="pf-btn pf-btn-emerald">Hubungi WA Bisnis</a>' : '') +
           (biz.emailBusiness ? '<a href="mailto:' + escapeHtml(biz.emailBusiness) + '" class="pf-btn pf-btn-outline">Email Bisnis</a>' : '') +
         '</div>' +
@@ -433,11 +433,13 @@
       try {
         await apiPost({
           action: "create_collab",
-          recipientId: biz.ownerId || "",
-          recipientName: biz.founderName || biz.startupName || "",
-          collabType: document.getElementById("cf-type").value,
-          roleOffered: document.getElementById("cf-role").value,
-          ideaSummary: document.getElementById("cf-idea").value,
+          request: {
+            recipientId: biz.ownerId || "",
+            recipientName: biz.founderName || biz.startupName || "",
+            collabType: document.getElementById("cf-type").value,
+            roleOffered: document.getElementById("cf-role").value,
+            ideaSummary: document.getElementById("cf-idea").value,
+          },
         });
         closeModal();
         showToast("Ajakan kolaborasi B2B berhasil dikirim!");
@@ -639,7 +641,7 @@
   async function init() {
     try {
       const res = await apiGet();
-      appState.currentUser = res.currentUser || null;
+      appState.currentUser = res.user || null;
       syncFromApiData(res.data || res);
       renderPortfolio();
 

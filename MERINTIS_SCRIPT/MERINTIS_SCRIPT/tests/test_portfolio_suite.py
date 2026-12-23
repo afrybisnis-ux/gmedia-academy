@@ -249,5 +249,54 @@ class Task4BridgeAndCacheTests(unittest.TestCase):
         self.assertIn('const CACHE_NAME = "gmedia-pwa-v19";', read_text(self.SW_JS))
 
 
+class FinalReviewRegressionTests(unittest.TestCase):
+    PORTFOLIO_DIR = os.path.join(ROOT, "public_html", "business", "portfolio")
+    BIZ_HTML = os.path.join(ROOT, "public_html", "business", "index.html")
+    AKUN_HTML = os.path.join(ROOT, "public_html", "akun", "index.html")
+
+    def test_frontend_reads_user_key_not_currentUser(self):
+        pjs = read_text(os.path.join(self.PORTFOLIO_DIR, "portfolio.js"))
+        bjs = read_text(os.path.join(self.PORTFOLIO_DIR, "bridge.js"))
+        self.assertIn("res.user || null", pjs)
+        self.assertNotIn("res.currentUser", pjs)
+        self.assertIn("json.user || null", bjs)
+        self.assertNotIn("json.currentUser", bjs)
+
+    def test_create_collab_uses_request_wrapper(self):
+        pjs = read_text(os.path.join(self.PORTFOLIO_DIR, "portfolio.js"))
+        idx = pjs.find('action: "create_collab"')
+        self.assertGreater(idx, 0)
+        snippet = pjs[idx : idx + 450]
+        self.assertIn("request:", snippet, "create_collab payload must wrap fields in request: { ... }")
+
+    def test_admin_edit_primary_business_uses_target_owner_not_acting_admin(self):
+        api = read_text(PUBLIC_API)
+        start = api.find("if ($action === 'create_submission' || $action === 'submit_business')")
+        end = api.find("if ($action === 'add_endorsement')", start)
+        block = api[start:end]
+        self.assertIn("$targetOwnerId", block, "submit_business must scope isPrimary/profile sync to $targetOwnerId")
+
+    def test_delete_endorsement_guards_submissions_array(self):
+        api = read_text(PUBLIC_API)
+        start = api.find("if ($action === 'delete_endorsement')")
+        end = api.find("if ($action === 'update_submission')", start)
+        block = api[start:end]
+        self.assertIn("!isset($state['submissions']) || !is_array($state['submissions'])", block)
+
+    def test_assets_have_cache_busting_version_query(self):
+        phtml = read_text(os.path.join(self.PORTFOLIO_DIR, "index.html"))
+        bhtml = read_text(self.BIZ_HTML)
+        ahtml = read_text(self.AKUN_HTML)
+        self.assertIn("portfolio.css?v=", phtml)
+        self.assertIn("portfolio.js?v=", phtml)
+        self.assertIn("bridge.js?v=", bhtml)
+        self.assertIn("bridge.js?v=", ahtml)
+
+    def test_bridge_updates_reused_dom_nodes_via_portfolio_id(self):
+        bjs = read_text(os.path.join(self.PORTFOLIO_DIR, "bridge.js"))
+        self.assertIn("data-portfolio-id", bjs)
+        self.assertIn("observer.disconnect()", bjs)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
