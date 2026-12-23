@@ -221,5 +221,33 @@ class Task3PortfolioPageTests(unittest.TestCase):
             self.assertIn(required, js, f"portfolio.js missing required contract: {required}")
 
 
+class Task4BridgeAndCacheTests(unittest.TestCase):
+    BRIDGE_JS = os.path.join(ROOT, "public_html", "business", "portfolio", "bridge.js")
+    BIZ_HTML = os.path.join(ROOT, "public_html", "business", "index.html")
+    AKUN_HTML = os.path.join(ROOT, "public_html", "akun", "index.html")
+    SW_JS = os.path.join(ROOT, "public_html", "sw.js")
+
+    def test_bridge_js_exists_and_valid(self):
+        self.assertTrue(os.path.isfile(self.BRIDGE_JS), "Missing bridge.js")
+        js = read_text(self.BRIDGE_JS)
+        ok, msg = check_php_delimiter_balance(js)
+        self.assertTrue(ok, f"bridge.js delimiter error: {msg}")
+        for required in [
+            "MutationObserver",
+            "/business/portfolio/?id=",
+            "Lihat Portofolio",
+            "Kelola Portofolio Bisnis Saya",
+            "data-portfolio-linked",
+        ]:
+            self.assertIn(required, js)
+
+    def test_html_pages_load_bridge(self):
+        self.assertIn('/business/portfolio/bridge.js', read_text(self.BIZ_HTML))
+        self.assertIn('/business/portfolio/bridge.js', read_text(self.AKUN_HTML))
+
+    def test_service_worker_cache_bumped(self):
+        self.assertIn('const CACHE_NAME = "gmedia-pwa-v19";', read_text(self.SW_JS))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
