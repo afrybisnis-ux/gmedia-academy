@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --background: #fafafa;
   --foreground: #09090b;
   --card: #ffffff;
@@ -33,6 +34,31 @@
   --font-sans: var(--font-geist-sans);
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -53,13 +79,15 @@ body {
   border: 1px solid #e4e4e7;
   border-radius: 1rem;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 180ms var(--ease-out), border-color 180ms ease, box-shadow 180ms var(--ease-out);
 }
 
-.clean-card:hover {
-  border-color: #d4d4d8;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .clean-card:hover {
+    border-color: #d4d4d8;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    transform: translateY(-2px);
+  }
 }
 
 /* Outline icon container */
@@ -94,14 +122,20 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  transition: all 0.15s ease;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
   border: 1px solid #09090b;
   cursor: pointer;
 }
 
-.btn-primary:hover {
-  background-color: #27272a;
-  border-color: #27272a;
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background-color: #27272a;
+    border-color: #27272a;
+  }
 }
 
 .btn-secondary {
@@ -116,13 +150,19 @@ body {
   justify-content: center;
   gap: 0.5rem;
   border: 1px solid #e4e4e7;
-  transition: all 0.15s ease;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
   cursor: pointer;
 }
 
-.btn-secondary:hover {
-  background-color: #f4f4f5;
-  border-color: #d4d4d8;
+.btn-secondary:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover {
+    background-color: #f4f4f5;
+    border-color: #d4d4d8;
+  }
 }
 
 /* Pill badge */
@@ -161,4 +201,74 @@ body {
 ::selection {
   background: #e4e4e7;
   color: #09090b;
+}
+
+/* Dual-row business marquee */
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 7%,
+    #000000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 7%,
+    #000000 93%,
+    transparent 100%
+  );
+}
+
+.marquee-track-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 95s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track-right {
+  display: flex;
+  width: max-content;
+  animation: marquee-right 105s linear infinite;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .marquee-group:hover .marquee-track-left,
+  .marquee-group:hover .marquee-track-right {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-mask {
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow-x: auto;
+  }
+
+  .marquee-track-left,
+  .marquee-track-right {
+    animation: none;
+  }
 }

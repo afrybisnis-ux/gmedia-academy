@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import MemberBusinessMarquee from "@/components/MemberBusinessMarquee";
 import {
   Users,
   Rocket,
@@ -703,6 +704,7 @@ export default function Home() {
       <Navbar />
       <Hero />
       <MetricsBar />
+      <MemberBusinessMarquee />
       <Features />
       <HowItWorks />
       <Testimonials />
