@@ -40,47 +40,47 @@ const MEMBER_MENU_TUTORIALS: {
     label: "Beranda",
     href: "/dashboard",
     icon: Home,
-    summary: "Pusat ringkasan aktivitas ekosistem, sorotan founder & bisnis lokal, serta akses cepat ke fitur utama.",
+    summary: "Ringkasan aktivitas komunitas pengusaha, sorotan bisnis anggota, dan akses cepat ke fitur utama.",
     steps: [
-      "Pantau ringkasan ekosistem dan sorotan bisnis member terbaru.",
-      "Gunakan kartu navigasi cepat untuk langsung menuju Event, Business, atau Network.",
-      "Cek pembaruan komunitas dan agenda terdekat setiap kali login.",
+      "Pantau sorotan pemilik usaha dan bisnis anggota terbaru.",
+      "Gunakan kartu navigasi cepat untuk menuju Pelatihan & Event, Direktori Bisnis, atau Jejaring B2B.",
+      "Cek pembaruan komunitas dan agenda pelatihan terdekat setiap kali masuk.",
     ],
   },
   {
     key: "event",
-    label: "Event",
+    label: "Pelatihan & Event",
     href: "/event",
     icon: Calendar,
-    summary: "Daftar meetup founder, sesi coworking, networking santai, dan webinar legalitas/bisnis.",
+    summary: "Jadwal pelatihan bisnis, workshop operasional, sesi business matching, dan kopdar pengusaha.",
     steps: [
-      "Pilih event yang sesuai minat (offline meetup, olahraga/networking, atau webinar).",
-      "Klik tombol RSVP / daftar untuk mengamankan kuota peserta.",
-      "Simpan jadwal dan hadir sesuai lokasi atau tautan yang tertera.",
+      "Pilih agenda sesuai kebutuhan (pelatihan, business matching, atau kopdar pengusaha).",
+      "Klik tombol RSVP untuk mengamankan kuota peserta.",
+      "Simpan jadwal dan hadir sesuai lokasi atau tautan kelas yang tertera.",
     ],
   },
   {
     key: "business",
-    label: "Business",
+    label: "Direktori Bisnis",
     href: "/business",
     icon: Building2,
-    summary: "Direktori bisnis & usaha milik member MERINTIS untuk eksposur dan peluang kolaborasi B2B.",
+    summary: "Etalase usaha milik anggota MERINTIS lengkap dengan informasi penawaran dan kebutuhan B2B.",
     steps: [
-      "Jelajahi profil bisnis member berdasarkan kategori dan kota operasional.",
-      "Daftarkan atau lengkapi profil bisnis Anda agar mudah ditemukan mitra lain.",
-      "Hubungi pemilik usaha yang relevan untuk menjajaki kerja sama B2B.",
+      "Jelajahi profil usaha anggota berdasarkan sektor, legalitas, dan kota operasional.",
+      "Daftarkan atau lengkapi profil usaha Anda agar mudah ditemukan calon mitra bisnis.",
+      "Klik Ajak Kerja Sama langsung dari kartu usaha yang relevan.",
     ],
   },
   {
     key: "network",
-    label: "Network",
+    label: "Jejaring B2B",
     href: "/network",
     icon: Users,
-    summary: "Direktori founder dan fitur matchmaking untuk mencari co-founder atau partner kolaborasi.",
+    summary: "Direktori pengusaha dan matchmaking B2B untuk mencari supplier, vendor, distributor, klien, atau partner proyek.",
     steps: [
-      "Filter founder berdasarkan keahlian, kota, atau kebutuhan kolaborasi.",
-      "Pelajari profil, komitmen, dan latar belakang calon partner.",
-      "Kirim ajakan kolaborasi (Collab Request) langsung dari profil founder.",
+      "Filter pengusaha berdasarkan sektor usaha, skala bisnis, atau tujuan kolaborasi.",
+      "Pelajari apa yang ditawarkan dan apa yang sedang dicari calon mitra.",
+      "Kirim ajakan kerja sama dan lanjutkan ke WhatsApp setelah ajakan disetujui.",
     ],
   },
   {
@@ -159,18 +159,11 @@ export default function KemitraanPage() {
             HUB KOLABORASI MERINTIS
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight mb-2">
-            Sinergi Bersama Ekosistem Founder
+            Sinergi Bersama Komunitas Pengusaha
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-600 max-w-xl mx-auto leading-relaxed mb-4">
-            MERINTIS membuka pintu kemitraan untuk aktivasi brand sponsorship, venue meetup, publikasi media, hingga sesi edukasi mentor.
+          <p className="text-xs sm:text-sm text-zinc-600 max-w-xl mx-auto leading-relaxed">
+            MERINTIS membuka kemitraan untuk sponsor kegiatan, mitra lokasi pelatihan, publikasi media, hingga praktisi pembicara bisnis.
           </p>
-          <div className="inline-flex items-center gap-3 text-xs font-semibold text-zinc-500 bg-zinc-50 px-4 py-1.5 rounded-full border border-zinc-200/60">
-            <span>2.000+ Founder</span>
-            <span>•</span>
-            <span>20+ Kota</span>
-            <span>•</span>
-            <span>100+ Meetup</span>
-          </div>
         </div>
 
         {/* ───────── Tutorial Menu Member ───────── */}
@@ -326,10 +319,10 @@ export default function KemitraanPage() {
         {/* Tab Intro Tagline */}
         <div className="flex items-center justify-between text-xs text-zinc-600 px-1">
           <span>
-            {activeTab === "sponsor" && "Kenalkan produk, solusi, atau software kamu langsung ke ribuan founder dan pemilik bisnis."}
-            {activeTab === "venue" && "Jadikan kafe, resto, atau coworking space kamu sebagai tuan rumah resmi meetup mingguan MERINTIS."}
-            {activeTab === "media" && "Kolaborasi liputan artikel, rilis pers komunitas, dan sinergi distribusi konten industri."}
-            {activeTab === "mentor" && "Bagikan wawasan praktis, studi kasus bisnis, dan mentoring terarah bagi para perintis."}
+            {activeTab === "sponsor" && "Kenalkan produk, layanan, atau solusi bisnis Anda langsung ke komunitas pemilik usaha dan peserta pelatihan."}
+            {activeTab === "venue" && "Jadikan ruang meeting, kafe, atau gedung usaha Anda sebagai lokasi resmi pelatihan dan temu bisnis MERINTIS."}
+            {activeTab === "media" && "Kolaborasi liputan acara pelatihan, publikasi cerita anggota, dan distribusi konten bisnis."}
+            {activeTab === "mentor" && "Bagikan studi kasus operasional, strategi penjualan B2B, dan bimbingan praktis bagi sesama pengusaha."}
           </span>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 uppercase tracking-wider shrink-0 ml-3">
             {activeTab === "sponsor" && "AKTIVASI BRAND"}

@@ -35,9 +35,9 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
 
   const navItems = [
     { label: "Beranda", href: "/dashboard", icon: Home },
-    { label: "Event", href: "/event", icon: Calendar },
-    { label: "Business", href: "/business", icon: Building2 },
-    { label: "Network", href: "/network", icon: Users },
+    { label: "Pelatihan & Event", href: "/event", icon: Calendar },
+    { label: "Direktori Bisnis", href: "/business", icon: Building2 },
+    { label: "Jejaring B2B", href: "/network", icon: Users },
     { label: "Kemitraan", href: "/kemitraan", icon: Briefcase },
     { label: "Akun", href: "/akun", icon: User },
   ];
@@ -207,16 +207,13 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
           {/* Card 1: Komunitas Terkurasi */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-xs">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-100 text-[#0f3d64] text-[11px] font-bold uppercase tracking-wider mb-3">
-              <span>KOMUNITAS TERKURASI</span>
-            </div>
-            <div className="text-xs font-semibold text-zinc-500 mb-1">
-              1.100+ Member
+              <span>KOMUNITAS PENGUSAHA</span>
             </div>
             <h3 className="text-base font-bold text-zinc-950 mb-2 leading-snug">
-              Temukan Rekan Founder & Kolaborasi
+              Temukan Mitra Bisnis &amp; Peluang B2B
             </h3>
             <p className="text-xs text-zinc-500 leading-relaxed mb-4">
-              Jelajahi direktori founder lintas industri: F&B, teknologi, retail, agensi, dan manufaktur yang telah terverifikasi.
+              Jelajahi direktori pemilik usaha lintas sektor: F&amp;B, manufaktur, distribusi, jasa, dan teknologi yang siap berkolaborasi.
             </p>
 
             <div className="flex items-center justify-between pt-2 border-t border-zinc-100">
@@ -239,7 +236,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                 href="/network"
                 className="text-xs font-bold text-[#0f3d64] hover:text-blue-700 flex items-center gap-1"
               >
-                Buka Network <ChevronRight className="w-3.5 h-3.5" />
+                Buka Jejaring B2B <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
@@ -253,9 +250,9 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
               <div className="flex items-start gap-2">
                 <span className="text-[#0f3d64] font-bold mt-0.5">✓</span>
                 <div>
-                  <strong className="text-zinc-900 font-bold">Kurasi Member:</strong>
+                  <strong className="text-zinc-900 font-bold">Anggota Terkurasi:</strong>
                   <span className="text-zinc-500 ml-1">
-                    Founder & business owner terverifikasi tanpa spam.
+                    Pemilik usaha dan peserta pelatihan terverifikasi.
                   </span>
                 </div>
               </div>
@@ -263,9 +260,9 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
               <div className="flex items-start gap-2">
                 <span className="text-[#0f3d64] font-bold mt-0.5">✓</span>
                 <div>
-                  <strong className="text-zinc-900 font-bold">Meetup Rutin:</strong>
+                  <strong className="text-zinc-900 font-bold">Pelatihan Praktis:</strong>
                   <span className="text-zinc-500 ml-1">
-                    Diskusi mendalam & coworking mingguan di café mitra.
+                    Kelas operasional, manajemen kas, dan strategi penjualan B2B.
                   </span>
                 </div>
               </div>
@@ -273,9 +270,9 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
               <div className="flex items-start gap-2">
                 <span className="text-[#0f3d64] font-bold mt-0.5">✓</span>
                 <div>
-                  <strong className="text-zinc-900 font-bold">Olahraga Bareng:</strong>
+                  <strong className="text-zinc-900 font-bold">Business Matching:</strong>
                   <span className="text-zinc-500 ml-1">
-                    Padel, mini soccer, badminton untuk networking santai.
+                    Sesi temu bisnis langsung antar supplier, vendor, dan klien.
                   </span>
                 </div>
               </div>

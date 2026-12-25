@@ -5,23 +5,19 @@ import Link from "next/link";
 import MemberBusinessMarquee from "@/components/MemberBusinessMarquee";
 import {
   Users,
-  Rocket,
-  TrendingUp,
-  Award,
+  Building2,
+  GraduationCap,
+  Handshake,
   ArrowRight,
   Search,
   CheckCircle2,
-  ShieldCheck,
   Briefcase,
   ChevronRight,
   Menu,
   X,
-  ExternalLink,
   MessageSquare,
-  Sparkles,
   Target,
-  Layers,
-  ArrowUpRight
+  ArrowUpRight,
 } from "lucide-react";
 
 /* ───────── Navbar ───────── */
@@ -37,7 +33,7 @@ function Navbar() {
 
   const navLinks = [
     { label: "Fitur", href: "#fitur" },
-    { label: "Direktori Founder", href: "#direktori" },
+    { label: "Direktori Bisnis", href: "#direktori" },
     { label: "Cara Kerja", href: "#cara-kerja" },
     { label: "Testimoni", href: "#testimoni" },
     { label: "FAQ", href: "#faq" },
@@ -59,7 +55,7 @@ function Navbar() {
           </div>
           <span className="font-bold text-lg tracking-tight text-zinc-950">MERINTIS</span>
           <span className="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 border border-zinc-200">
-            Platform v1.2
+            Komunitas Pengusaha
           </span>
         </Link>
 
@@ -82,7 +78,7 @@ function Navbar() {
             Masuk
           </Link>
           <Link href="/register" className="btn-primary !py-2 !px-4 !text-sm">
-            <span>Daftar Founder</span>
+            <span>Daftar Anggota</span>
             <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
           </Link>
         </div>
@@ -115,7 +111,7 @@ function Navbar() {
               Masuk
             </Link>
             <Link href="/register" className="btn-primary w-full justify-center !py-2.5 !text-sm">
-              <span>Daftar Founder</span>
+              <span>Daftar Anggota</span>
               <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
             </Link>
           </div>
@@ -127,52 +123,85 @@ function Navbar() {
 
 /* ───────── Hero Section ───────── */
 function Hero() {
+  const sampleMembers = [
+    {
+      initials: "AP",
+      bg: "bg-zinc-900",
+      name: "Arif Pratama",
+      subtitle: "Owner KargoCepat • Logistik & Distribusi",
+      offers: "Jasa pengiriman kargo B2B jalur Jawa–Bali dengan armada harian.",
+      needs: "Mencari pemilik usaha manufaktur & FMCG untuk kontrak distribusi rutin.",
+      tags: ["Logistik B2B", "Surabaya", "PT Resmi"],
+      status: "Terbuka Kerja Sama",
+    },
+    {
+      initials: "NS",
+      bg: "bg-zinc-800",
+      name: "Nadia Salsabila",
+      subtitle: "Direktur Medika Mandiri • Layanan Kesehatan",
+      offers: "Layanan medical check-up karyawan perusahaan dan kemitraan klinik.",
+      needs: "Mencari supplier alat kesehatan serta vendor sistem administrasi klinik.",
+      tags: ["Kesehatan", "Jakarta Selatan", "Cari Supplier"],
+      status: "Peserta Batch Pelatihan",
+    },
+    {
+      initials: "HS",
+      bg: "bg-zinc-700",
+      name: "Hendra Saputra",
+      subtitle: "Pemilik KemasNusa • Manufaktur Kemasan",
+      offers: "Produksi kemasan makanan & karton custom mulai minimum order UMKM.",
+      needs: "Mencari brand F&B dan distributor bahan baku kertas lokal.",
+      tags: ["Manufaktur", "Bandung", "Vendor B2B"],
+      status: "Siap Kirim Sampel",
+    },
+  ];
+
   return (
     <section className="relative pt-32 pb-20 md:pt-36 md:pb-28 overflow-hidden bg-white border-b border-zinc-200 bg-subtle-grid">
       <div className="max-w-7xl mx-auto px-6">
         <div className="max-w-3xl mx-auto text-center">
-          {/* Status Badge */}
+          {/* Eyebrow */}
           <div className="badge-clean mb-6 inline-flex">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-zinc-700">Batch 2026 Dibuka — 500+ Kuota Terverifikasi</span>
+            <span className="text-zinc-700">Komunitas Pengusaha &amp; Pelatihan B2B</span>
             <ChevronRight className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
           </div>
 
           {/* Heading */}
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-zinc-950 leading-[1.15] mb-6">
-            Bangun Relasi Kuat. <br className="hidden sm:inline" />
-            <span className="text-zinc-500">Kembangkan Bisnis Nyata.</span>
+            Temukan Mitra Bisnis yang Tepat. <br className="hidden sm:inline" />
+            <span className="text-zinc-500">Tumbuh Bersama Pengusaha Lain.</span>
           </h1>
 
           {/* Subtitle */}
           <p className="text-lg sm:text-xl text-zinc-600 leading-relaxed mb-10 max-w-2xl mx-auto">
-            Ekosistem terstruktur untuk founder, co-founder teknis, dan investor tahap awal di Indonesia. 
-            Kolaborasi transparan tanpa hambatan birokrasi.
+            Ruang temu pemilik usaha di Indonesia untuk belajar dalam pelatihan praktis,
+            saling memperkenalkan produk dan jasa, serta membuka kerja sama B2B langsung antar bisnis.
           </p>
 
           {/* Actions */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-16">
             <Link href="/register" className="btn-primary w-full sm:w-auto text-base !py-3.5 !px-6">
-              <span>Mulai Merintis — Gratis</span>
+              <span>Gabung Komunitas Pengusaha</span>
               <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
             </Link>
             <a href="#direktori" className="btn-secondary w-full sm:w-auto text-base !py-3.5 !px-6">
               <Search className="w-4 h-4 text-zinc-600" strokeWidth={1.5} />
-              <span>Jelajahi Direktori</span>
+              <span>Lihat Contoh Anggota</span>
             </a>
           </div>
         </div>
 
-        {/* Realistic Interactive Showcase Card (Replaces AI slop glow) */}
+        {/* Interactive Showcase Card */}
         <div id="direktori" className="max-w-5xl mx-auto bg-white border border-zinc-200 rounded-2xl shadow-xl shadow-zinc-200/50 p-4 sm:p-6">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between pb-5 border-b border-zinc-100 gap-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 <Users className="w-4 h-4 text-zinc-900" strokeWidth={1.5} />
-                <span>Direktori Aktif Pekan Ini</span>
+                <span>Contoh Profil Anggota &amp; Peluang B2B</span>
               </div>
               <p className="text-sm font-medium text-zinc-900 mt-1">
-                Kandidat Co-Founder & Startup Siap Kolaborasi
+                Pemilik Usaha yang Membuka Kerja Sama Supplier, Distributor &amp; Klien B2B
               </p>
             </div>
             <div className="flex items-center gap-2 w-full md:w-auto">
@@ -180,127 +209,74 @@ function Hero() {
                 <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
                 <input
                   type="text"
-                  placeholder="Filter keahlian: AI, CTO..."
+                  placeholder="Cari sektor: Logistik, Kemasan..."
                   className="w-full text-xs bg-zinc-50 border border-zinc-200 rounded-lg pl-9 pr-3 py-2 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-950 focus:bg-white"
                   readOnly
-                  value="Tech Lead / Fullstack"
+                  value="Supplier, Vendor & Distribusi"
                 />
               </div>
-              <span className="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 font-medium whitespace-nowrap border border-zinc-200">
-                3 Tersedia
-              </span>
+              <Link
+                href="/network"
+                className="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-medium whitespace-nowrap border border-zinc-200 transition-colors"
+              >
+                Buka Jejaring
+              </Link>
             </div>
           </div>
 
-          {/* Cards Grid inside Mockup */}
+          {/* Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5">
-            {/* Candidate 1 */}
-            <div className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/50 hover:bg-white hover:border-zinc-300 transition-all">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-zinc-900 text-white font-semibold flex items-center justify-center text-sm">
-                    AP
+            {sampleMembers.map((item) => (
+              <div
+                key={item.name}
+                className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/50 hover:bg-white hover:border-zinc-300 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-10 h-10 rounded-full ${item.bg} text-white font-semibold flex items-center justify-center text-sm shrink-0`}
+                      >
+                        {item.initials}
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-semibold text-zinc-950 flex items-center gap-1.5">
+                          {item.name}
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" strokeWidth={2} />
+                        </h4>
+                        <p className="text-xs text-zinc-500">{item.subtitle}</p>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="text-sm font-semibold text-zinc-950 flex items-center gap-1.5">
-                      Arif Pratama
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" strokeWidth={2} />
-                    </h4>
-                    <p className="text-xs text-zinc-500">Ex-Tech Lead • 7 Thn Pengalaman</p>
-                  </div>
-                </div>
-              </div>
-              <div className="space-y-2 mb-4">
-                <p className="text-xs text-zinc-600 leading-relaxed">
-                  Mencari Co-Founder Business/Ops untuk platform supply chain logistik B2B. Prototype siap validasi.
-                </p>
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700">Next.js</span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700">PostgreSQL</span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700">Logistik</span>
-                </div>
-              </div>
-              <div className="pt-3 border-t border-zinc-200/60 flex items-center justify-between text-xs font-medium">
-                <span className="text-emerald-700 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Full-time Ready
-                </span>
-                <Link href="/login" className="text-zinc-900 flex items-center gap-1 hover:underline">
-                  Profil <ArrowUpRight className="w-3 h-3" strokeWidth={1.5} />
-                </Link>
-              </div>
-            </div>
-
-            {/* Candidate 2 */}
-            <div className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/50 hover:bg-white hover:border-zinc-300 transition-all">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-zinc-800 text-white font-semibold flex items-center justify-center text-sm">
-                    NS
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-semibold text-zinc-950 flex items-center gap-1.5">
-                      Nadia Salsabila
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" strokeWidth={2} />
-                    </h4>
-                    <p className="text-xs text-zinc-500">Product Manager • HealthTech</p>
+                  <div className="space-y-2 mb-4">
+                    <p className="text-xs text-zinc-700 leading-relaxed">
+                      <span className="font-semibold text-zinc-900">Menawarkan:</span> {item.offers}
+                    </p>
+                    <p className="text-xs text-zinc-600 leading-relaxed">
+                      <span className="font-semibold text-zinc-900">Mencari:</span> {item.needs}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {item.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="text-[11px] font-medium px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="space-y-2 mb-4">
-                <p className="text-xs text-zinc-600 leading-relaxed">
-                  Memiliki akses 20+ klinik rekanan. Mencari CTO untuk integrasi rekam medis elektronik & telekonsultasi.
-                </p>
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700">Product Ops</span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700">HealthTech</span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700">B2B Sales</span>
+                <div className="pt-3 border-t border-zinc-200/60 flex items-center justify-between text-xs font-medium">
+                  <span className="text-emerald-700 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> {item.status}
+                  </span>
+                  <Link href="/network" className="text-zinc-900 flex items-center gap-1 hover:underline">
+                    Ajak Kerja Sama <ArrowUpRight className="w-3 h-3" strokeWidth={1.5} />
+                  </Link>
                 </div>
               </div>
-              <div className="pt-3 border-t border-zinc-200/60 flex items-center justify-between text-xs font-medium">
-                <span className="text-emerald-700 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Validated Idea
-                </span>
-                <Link href="/login" className="text-zinc-900 flex items-center gap-1 hover:underline">
-                  Profil <ArrowUpRight className="w-3 h-3" strokeWidth={1.5} />
-                </Link>
-              </div>
-            </div>
-
-            {/* Candidate 3 */}
-            <div className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/50 hover:bg-white hover:border-zinc-300 transition-all">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-zinc-700 text-white font-semibold flex items-center justify-center text-sm">
-                    DS
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-semibold text-zinc-950 flex items-center gap-1.5">
-                      Dimas Setiawan
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" strokeWidth={2} />
-                    </h4>
-                    <p className="text-xs text-zinc-500">Angel Investor & Advisor</p>
-                  </div>
-                </div>
-              </div>
-              <div className="space-y-2 mb-4">
-                <p className="text-xs text-zinc-600 leading-relaxed">
-                  Fokus pendanaan pre-seed tiket Rp 100M - Rp 500M untuk SaaS B2B dan FinTech lokal.
-                </p>
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700">Pre-Seed</span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700">SaaS</span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700">FinTech</span>
-                </div>
-              </div>
-              <div className="pt-3 border-t border-zinc-200/60 flex items-center justify-between text-xs font-medium">
-                <span className="text-zinc-700 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" /> 4 Slot Tersisa
-                </span>
-                <Link href="/login" className="text-zinc-900 flex items-center gap-1 hover:underline">
-                  Pitch <ArrowUpRight className="w-3 h-3" strokeWidth={1.5} />
-                </Link>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -308,64 +284,52 @@ function Hero() {
   );
 }
 
-/* ───────── Key Metrics Bar ───────── */
-function MetricsBar() {
-  const metrics = [
-    { label: "Founder Terverifikasi", value: "2.840+", detail: "dari 34 provinsi" },
-    { label: "Pencocokan Co-Founder", value: "1.420+", detail: "tingkat retensi 89%" },
-    { label: "Total Fasilitasi Dana", value: "Rp 48 M+", detail: "pre-seed & seed stage" },
-    { label: "Startup Meluncur", value: "320+", detail: "aktif menghasilkan revenue" },
-  ];
-
-  return (
-    <section className="py-12 bg-zinc-50 border-b border-zinc-200">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-y md:divide-y-0 md:divide-x divide-zinc-200">
-          {metrics.map((m, idx) => (
-            <div key={m.label} className={`${idx !== 0 ? "pt-6 md:pt-0 md:pl-8" : ""}`}>
-              <div className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 font-mono">
-                {m.value}
-              </div>
-              <div className="text-sm font-semibold text-zinc-900 mt-1">
-                {m.label}
-              </div>
-              <div className="text-xs text-zinc-500 mt-0.5">
-                {m.detail}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────── Core Features (Clean Outline Icons) ───────── */
+/* ───────── Core Features ───────── */
 function Features() {
   const features = [
     {
       icon: Users,
-      title: "Pencocokan Co-Founder Terstruktur",
-      desc: "Algoritma berbasis keselarasan komitmen waktu, pengalaman industri, dan visi pembagian ekuitas untuk meminimalkan friksi founder.",
-      points: ["Verifikasi identitas & portofolio riil", "Kriteria kerja: Full-time / Part-time", "Penyelarasan ekspektasi ekuitas"],
+      eyebrow: "Matchmaking Pengusaha B2B",
+      title: "Temukan Supplier, Vendor, dan Mitra Proyek Lebih Cepat",
+      desc: "Saring sesama pemilik usaha berdasarkan sektor bisnis, skala perusahaan, dan tujuan kolaborasi agar perkenalan langsung mengarah pada peluang nyata.",
+      points: [
+        "Filter sektor usaha, skala UMKM hingga PT/CV, dan kebutuhan kerja sama",
+        "Ringkasan jelas apa yang ditawarkan dan apa yang sedang dicari tiap bisnis",
+        "Kontak WhatsApp terbuka setelah kedua pihak menyetujui ajakan kerja sama",
+      ],
     },
     {
-      icon: Rocket,
-      title: "Showcase Produk & Validasi Pasar",
-      desc: "Publikasikan MVP Anda ke audiens founder dan early adopter untuk memperoleh umpan balik objektif sebelum melangkah ke skala komersial.",
-      points: ["Halaman showcase interaktif", "Feedback terstruktur dari sesama founder", "Papan peringkat traksi mingguan"],
+      icon: Building2,
+      eyebrow: "Direktori Bisnis Anggota",
+      title: "Etalase Usaha Terkurasi untuk Eksposur Antar Bisnis",
+      desc: "Tampilkan profil perusahaan, legalitas usaha, dan produk atau jasa unggulan Anda agar mudah ditemukan oleh peserta pelatihan dan anggota lintas kota.",
+      points: [
+        "Pencarian usaha berdasarkan kategori, kota operasional, dan legalitas",
+        "Menampilkan penawaran dan kebutuhan B2B langsung di kartu bisnis",
+        "Terhubung langsung ke pengajuan kerja sama dari halaman direktori",
+      ],
     },
     {
-      icon: TrendingUp,
-      title: "Akses Jaringan Pendanaan Awal",
-      desc: "Hubungkan profil startup Anda secara langsung dengan angel investor dan pendanaan ventura mikro yang aktif di ekosistem Indonesia.",
-      points: ["Direktori investor transparan", "Fitur kirim pitch deck terlindungi", "Tanpa potongan biaya komisi"],
+      icon: GraduationCap,
+      eyebrow: "Pelatihan & Business Matching",
+      title: "Belajar Praktis Sekaligus Bertemu Calon Mitra di Satu Agenda",
+      desc: "Ikuti kelas operasional, workshop manajemen bisnis, dan sesi business matching agar setiap pelatihan menghasilkan koneksi usaha yang berkelanjutan.",
+      points: [
+        "Agenda pelatihan offline per kota dan sesi online yang mudah diikuti",
+        "Sesi temu bisnis terarah antar peserta dalam satu batch pelatihan",
+        "Pendaftaran RSVP langsung dari portal anggota",
+      ],
     },
     {
-      icon: Award,
-      title: "Mentorship 1-on-1 Founder Berpengalaman",
-      desc: "Sesi konsultasi terarah bersama praktisi yang telah sukses memvalidasi pasar, merekrut tim inti, hingga mengamankan investasi lanjutan.",
-      points: ["Kurasi mentor kredibel & aktif", "Sesi diagnostik produk 45 menit", "Framework kerja berbasis data"],
+      icon: Handshake,
+      eyebrow: "Kemitraan Komunitas",
+      title: "Perluas Jangkauan Brand Bersama Jaringan Pengusaha",
+      desc: "Buka kerja sama resmi sebagai sponsor kegiatan, mitra lokasi pelatihan, partner media, atau praktisi pembicara untuk berbagi pengalaman bisnis.",
+      points: [
+        "Alur pengajuan kemitraan terstruktur untuk 4 kategori mitra",
+        "Peluang kolaborasi lintas kota bersama pengurus komunitas",
+        "Tindak lanjut langsung oleh tim kemitraan MERINTIS",
+      ],
     },
   ];
 
@@ -373,14 +337,12 @@ function Features() {
     <section id="fitur" className="py-20 md:py-28 bg-white border-b border-zinc-200">
       <div className="max-w-7xl mx-auto px-6">
         <div className="max-w-2xl mb-16">
-          <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2">
-            Infrastruktur Lengkap
-          </div>
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950 mb-4">
-            Dirancang Khusus untuk Kebutuhan Riil Founder.
+            Dirancang untuk Pemilik Usaha yang Ingin Saling Terhubung.
           </h2>
           <p className="text-base sm:text-lg text-zinc-600 leading-relaxed">
-            Tidak ada gimmick dekoratif. Setiap fitur dibangun untuk memecahkan hambatan terbesar saat merintis bisnis dari tahap nol.
+            Setiap fitur di MERINTIS membantu anggota memperkenalkan bisnisnya dengan jelas,
+            mengikuti pelatihan yang relevan, dan menindaklanjuti peluang B2B secara teratur.
           </p>
         </div>
 
@@ -390,8 +352,13 @@ function Features() {
             return (
               <div key={f.title} className="clean-card p-8 flex flex-col justify-between">
                 <div>
-                  <div className="icon-box mb-6">
-                    <Icon className="w-5 h-5" strokeWidth={1.5} />
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="icon-box">
+                      <Icon className="w-5 h-5" strokeWidth={1.5} />
+                    </div>
+                    <span className="text-xs font-semibold text-zinc-500">
+                      {f.eyebrow}
+                    </span>
                   </div>
                   <h3 className="text-xl font-bold text-zinc-950 mb-3 tracking-tight">
                     {f.title}
@@ -417,26 +384,26 @@ function Features() {
   );
 }
 
-/* ───────── How It Works (Linear 3 Steps) ───────── */
+/* ───────── How It Works ───────── */
 function HowItWorks() {
   const steps = [
     {
       num: "01",
       icon: Briefcase,
-      title: "Lengkapi Profil & Manifesto Ide",
-      desc: "Tuliskan pengalaman Anda, masalah pasar yang ingin dipecahkan, dan tipe partner yang Anda butuhkan secara terperinci.",
+      title: "Lengkapi Profil Usaha & Kebutuhan B2B",
+      desc: "Cantumkan bidang bisnis, kota operasional, produk atau jasa yang Anda tawarkan, serta jenis mitra yang sedang Anda cari.",
     },
     {
       num: "02",
       icon: MessageSquare,
-      title: "Inisiasi Diskusi & Penyelarasan",
-      desc: "Gunakan kanal komunikasi aman untuk bertukar pandangan, menguji kecocokan kerja sama, dan menyepakati visi awal.",
+      title: "Ikuti Pelatihan & Jelajahi Direktori",
+      desc: "Kenali sesama peserta pelatihan, saring pengusaha sesuai sektor dan kebutuhan, lalu kirim ajakan kerja sama secara terstruktur.",
     },
     {
       num: "03",
       icon: Target,
-      title: "Eksekusi dengan Dukungan Ekosistem",
-      desc: "Luncurkan produk ke komunitas, manfaatkan sesi bimbingan mentor, dan ajukan presentasi ke jaringan investor terpilih.",
+      title: "Lanjutkan Diskusi Kerja Sama di WhatsApp",
+      desc: "Setelah ajakan diterima oleh calon mitra, kontak WhatsApp terbuka agar Anda bisa langsung membahas penawaran, sampel, atau jadwal pertemuan.",
     },
   ];
 
@@ -444,14 +411,11 @@ function HowItWorks() {
     <section id="cara-kerja" className="py-20 md:py-28 bg-zinc-50 border-b border-zinc-200">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2">
-            Alur Terstruktur
-          </div>
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950 mb-4">
-            Tiga Langkah Memulai di MERINTIS
+            Tiga Langkah Mulai Berjejaring di MERINTIS
           </h2>
           <p className="text-base text-zinc-600">
-            Proses sederhana yang dirancang untuk efisiensi waktu para pendiri bisnis.
+            Alur yang ringkas agar pemilik usaha bisa langsung menemukan mitra yang relevan.
           </p>
         </div>
 
@@ -483,31 +447,31 @@ function HowItWorks() {
   );
 }
 
-/* ───────── Real Founder Testimonials ───────── */
+/* ───────── Member Stories ───────── */
 function Testimonials() {
   const stories = [
     {
       quote:
-        "Melalui direktori MERINTIS, saya bertemu CTO saya dalam kurun waktu 2 minggu setelah berbulan-bulan mencari di LinkedIn tanpa hasil. Sekarang kami sudah mengamankan seed funding.",
+        "Dari satu sesi pelatihan dan direktori MERINTIS, usaha kargo kami langsung terhubung dengan dua pemilik pabrik di Jawa Timur yang butuh pengiriman rutin mingguan.",
       name: "Rian Hendrawan",
-      role: "CEO & Co-Founder",
-      company: "KargoKita (Logistik B2B)",
-      location: "Jakarta",
-    },
-    {
-      quote:
-        "Showcase di MERINTIS mendatangkan 150 pengguna bisnis pertama kami secara organik. Umpan balik dari sesama founder sangat membantu iterasi produk kami.",
-      name: "Fadhil Ramadhan",
-      role: "Founder",
-      company: "KlinikDesk (SaaS Kesehatan)",
+      role: "Pemilik Usaha",
+      company: "KargoKita Logistik",
       location: "Surabaya",
     },
     {
       quote:
-        "Sebagai angel investor, MERINTIS memberi saya akses ke founder-founder gigih di luar Jakarta yang memiliki pemahaman masalah lokal yang sangat tajam.",
+        "Informasi penawaran dan kebutuhan di tiap profil usaha sangat membantu. Sebelum bertemu di workshop, kami sudah tahu vendor mana yang cocok untuk diajak bicara.",
+      name: "Fadhil Ramadhan",
+      role: "Direktur Operasional",
+      company: "KlinikDesk Kesehatan",
+      location: "Jakarta",
+    },
+    {
+      quote:
+        "Usaha kemasan kami mendapat beberapa klien F&B baru dari sesama peserta pelatihan. Proses perkenalannya jauh lebih jelas karena masing-masing sudah menulis kebutuhannya.",
       name: "Siska Wijaya",
-      role: "Managing Partner",
-      company: "Archipelago Ventures",
+      role: "Owner",
+      company: "KemasNusa Packaging",
       location: "Bandung",
     },
   ];
@@ -516,14 +480,11 @@ function Testimonials() {
     <section id="testimoni" className="py-20 md:py-28 bg-white border-b border-zinc-200">
       <div className="max-w-7xl mx-auto px-6">
         <div className="max-w-2xl mb-16">
-          <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2">
-            Kisah Sukses Nyata
-          </div>
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950 mb-4">
-            Dipercaya oleh Founder di Seluruh Indonesia.
+            Cerita Kolaborasi dari Anggota Komunitas.
           </h2>
           <p className="text-base text-zinc-600">
-            Simak pengalaman langsung dari mereka yang telah bertumbuh bersama jaringan kami.
+            Pengalaman para pemilik usaha yang mempertemukan bisnisnya melalui pelatihan dan direktori MERINTIS.
           </p>
         </div>
 
@@ -531,7 +492,7 @@ function Testimonials() {
           {stories.map((s) => (
             <div key={s.name} className="clean-card p-6 flex flex-col justify-between">
               <p className="text-sm text-zinc-700 leading-relaxed mb-6 italic">
-                "{s.quote}"
+                &ldquo;{s.quote}&rdquo;
               </p>
               <div className="pt-4 border-t border-zinc-100">
                 <div className="text-sm font-bold text-zinc-950">{s.name}</div>
@@ -550,20 +511,20 @@ function Testimonials() {
 function FAQ() {
   const faqs = [
     {
-      q: "Apakah bergabung di platform MERINTIS dipungut biaya?",
-      a: "Pendaftaran dasar dan akses ke direktori pencarian co-founder gratis tanpa biaya bulanan. Kami percaya akses terhadap rekan bisnis tidak boleh dibatasi tarif.",
+      q: "Siapa saja yang boleh bergabung di komunitas MERINTIS?",
+      a: "Pemilik UMKM, direktur atau owner PT/CV, supplier, produsen, distributor, penyedia jasa B2B, serta peserta pelatihan bisnis yang ingin memperluas jaringan kerja sama.",
     },
     {
-      q: "Bagaimana cara MERINTIS memverifikasi profil member?",
-      a: "Setiap founder dan investor melalui proses verifikasi latar belakang (LinkedIn, bukti eksistensi usaha atau portofolio pekerjaan) sebelum profil dapat diakses penuh oleh publik.",
+      q: "Bagaimana cara kerja matchmaking bisnis di MERINTIS?",
+      a: "Anda bisa menyaring profil pengusaha berdasarkan sektor usaha, skala bisnis, dan tujuan kolaborasi, lalu mengirim ajakan kerja sama. Nomor WhatsApp mitra baru terbuka setelah ajakan Anda disetujui.",
     },
     {
-      q: "Saya masih dalam tahap ide, apakah saya tetap bisa mendaftar?",
-      a: "Tentu. Banyak anggota kami yang memulai dari tahap validasi masalah pasar. Anda dapat menggunakan fitur konsultasi ide dan mencari partner teknis untuk membuat MVP bersama.",
+      q: "Apakah nomor WhatsApp dan kontak usaha saya langsung tampil ke publik?",
+      a: "Tidak. Informasi kontak pribadi dijaga privasinya dan hanya dibagikan kepada sesama anggota setelah Anda menyetujui permintaan kerja sama di Kotak Ajakan.",
     },
     {
-      q: "Apakah MERINTIS mengambil kepemilikan saham (equity) dari startup saya?",
-      a: "Sama sekali tidak. MERINTIS murni platform jejaring dan akselerasi mandiri. Seluruh kesepakatan ekuitas dan bisnis berada sepenuhnya di bawah kendali para pendiri.",
+      q: "Bagaimana cara mengikuti pelatihan atau sesi business matching?",
+      a: "Setelah masuk ke portal anggota, buka menu Pelatihan & Event untuk melihat jadwal kelas, workshop, dan sesi temu bisnis di kota Anda atau secara online, lalu klik RSVP.",
     },
   ];
 
@@ -571,11 +532,8 @@ function FAQ() {
     <section id="faq" className="py-20 bg-zinc-50 border-b border-zinc-200">
       <div className="max-w-4xl mx-auto px-6">
         <div className="text-center mb-14">
-          <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2">
-            Pertanyaan Umum
-          </div>
           <h2 className="text-3xl font-bold tracking-tight text-zinc-950">
-            Hal yang Sering Ditanyakan
+            Pertanyaan yang Sering Diajukan
           </h2>
         </div>
 
@@ -604,25 +562,24 @@ function CTA() {
         <div className="bg-zinc-950 text-white rounded-2xl p-8 sm:p-14 text-center">
           <div className="max-w-2xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
-              Mulai Langkah Pertama Membangun Bisnis Anda Hari Ini.
+              Siap Memperluas Jaringan Bisnis Anda Hari Ini?
             </h2>
             <p className="text-zinc-400 text-base sm:text-lg mb-8 leading-relaxed">
-              Bergabunglah bersama ribuan founder dan inovator tanah air. 
-              Akses direktori lengkap, temukan rekan kerja sama yang tepat, dan wujudkan visi Anda.
+              Daftarkan profil usaha Anda, ikuti pelatihan bisnis terdekat, dan mulai bangun kerja sama B2B dengan pengusaha di berbagai sektor.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 href="/register"
                 className="bg-white text-zinc-950 hover:bg-zinc-100 font-semibold px-6 py-3.5 rounded-lg text-sm flex items-center gap-2 w-full sm:w-auto justify-center transition-colors"
               >
-                <span>Daftar Sebagai Founder</span>
+                <span>Daftar Anggota Pengusaha</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
               </Link>
               <Link
                 href="/login"
                 className="bg-zinc-900 text-white border border-zinc-800 hover:bg-zinc-800 font-medium px-6 py-3.5 rounded-lg text-sm w-full sm:w-auto transition-colors text-center"
               >
-                Masuk ke Akun
+                Masuk ke Portal Anggota
               </Link>
             </div>
           </div>
@@ -646,7 +603,7 @@ function Footer() {
               <span className="font-bold text-base text-zinc-950">MERINTIS</span>
             </div>
             <p className="text-xs text-zinc-500 max-w-sm leading-relaxed mb-4">
-              Platform kolaborasi bisnis mandiri untuk para pendiri, profesional teknologi, dan investor di Indonesia.
+              Komunitas pengusaha dan jaringan kolaborasi B2B bagi pemilik usaha, peserta pelatihan bisnis, dan mitra industri di Indonesia.
             </p>
             <div className="text-xs text-zinc-400">
               © {new Date().getFullYear()} MERINTIS Indonesia. Hak cipta dilindungi undang-undang.
@@ -654,42 +611,42 @@ function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-zinc-950 uppercase tracking-wider mb-3">Produk</h4>
+            <h4 className="text-xs font-semibold text-zinc-950 uppercase tracking-wider mb-3">Menu Utama</h4>
             <ul className="space-y-2 text-xs">
-              <li><Link href="/dashboard" className="hover:text-zinc-950">Portal Founder</Link></li>
-              <li><a href="#direktori" className="hover:text-zinc-950">Showcase Produk</a></li>
-              <li><Link href="/admin" className="hover:text-zinc-950">Admin Panel</Link></li>
-              <li><Link href="/super-admin" className="hover:text-zinc-950">Super Admin</Link></li>
+              <li><Link href="/dashboard" className="hover:text-zinc-950">Portal Anggota</Link></li>
+              <li><Link href="/business" className="hover:text-zinc-950">Direktori Bisnis</Link></li>
+              <li><Link href="/network" className="hover:text-zinc-950">Jejaring Pengusaha</Link></li>
+              <li><Link href="/event" className="hover:text-zinc-950">Pelatihan &amp; Event</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="text-xs font-semibold text-zinc-950 uppercase tracking-wider mb-3">Akses Cepat</h4>
             <ul className="space-y-2 text-xs">
-              <li><Link href="/login" className="hover:text-zinc-950">Demo Quick Login</Link></li>
-              <li><Link href="/register" className="hover:text-zinc-950">Daftar Akun Baru</Link></li>
-              <li><a href="#testimoni" className="hover:text-zinc-950">Kisah Founder</a></li>
+              <li><Link href="/login" className="hover:text-zinc-950">Masuk Akun</Link></li>
+              <li><Link href="/register" className="hover:text-zinc-950">Daftar Anggota Baru</Link></li>
+              <li><Link href="/kemitraan" className="hover:text-zinc-950">Ajukan Kemitraan</Link></li>
               <li><a href="#faq" className="hover:text-zinc-950">Pertanyaan Umum</a></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-zinc-950 uppercase tracking-wider mb-3">Legal & Kontak</h4>
+            <h4 className="text-xs font-semibold text-zinc-950 uppercase tracking-wider mb-3">Pengelolaan</h4>
             <ul className="space-y-2 text-xs">
-              <li><a href="#" className="hover:text-zinc-950">Ketentuan Layanan</a></li>
-              <li><a href="#" className="hover:text-zinc-950">Kebijakan Privasi</a></li>
-              <li><a href="#" className="hover:text-zinc-950">Hubungi Kami</a></li>
-              <li><a href="#" className="hover:text-zinc-950">Status Sistem</a></li>
+              <li><Link href="/admin" className="hover:text-zinc-950">Admin Panel</Link></li>
+              <li><Link href="/super-admin" className="hover:text-zinc-950">Super Admin</Link></li>
+              <li><a href="#fitur" className="hover:text-zinc-950">Fitur Komunitas</a></li>
+              <li><a href="#testimoni" className="hover:text-zinc-950">Cerita Anggota</a></li>
             </ul>
           </div>
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-400 gap-4">
-          <p>Dibangun untuk kemajuan ekosistem wirausaha dan inovasi digital Indonesia.</p>
+          <p>Dibangun untuk memperkuat kolaborasi antar pengusaha dan pelatihan bisnis Indonesia.</p>
           <div className="flex gap-4">
-            <span className="hover:text-zinc-600 cursor-pointer">Twitter/X</span>
             <span className="hover:text-zinc-600 cursor-pointer">LinkedIn</span>
             <span className="hover:text-zinc-600 cursor-pointer">Instagram</span>
+            <span className="hover:text-zinc-600 cursor-pointer">YouTube</span>
           </div>
         </div>
       </div>
@@ -703,6 +660,7 @@ export default function Home() {
     <main className="min-h-screen bg-white text-zinc-950 selection:bg-zinc-200">
       <Navbar />
       <Hero />
+      <Features />
       <MemberBusinessMarquee />
       <HowItWorks />
       <Testimonials />

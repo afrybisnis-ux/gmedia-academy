@@ -67,7 +67,7 @@ export default function LoginPage() {
           Masuk ke Akun Anda
         </h2>
         <p className="mt-1 text-sm text-zinc-600">
-          Akses direktori founder, showcase, atau kelola sistem platform.
+          Akses direktori bisnis, jejaring pengusaha B2B, dan jadwal pelatihan.
         </p>
       </div>
 
@@ -91,7 +91,7 @@ export default function LoginPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@startup.id"
+                  placeholder="nama@usahaanda.id"
                   className="w-full text-sm bg-zinc-50 border border-zinc-200 rounded-lg pl-9 pr-3 py-2.5 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-950 focus:bg-white"
                 />
               </div>

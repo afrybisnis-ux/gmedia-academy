@@ -331,8 +331,8 @@ export default function AkunPage() {
                 <div className="space-y-2 text-xs">
                   <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between">
                     <div>
-                      <div className="font-bold text-zinc-950">Founders' Agreement Template.docx</div>
-                      <div className="text-zinc-500 text-[10px]">Perjanjian pendiri & vesting ekuitas</div>
+                      <div className="font-bold text-zinc-950">Perjanjian Kerja Sama B2B &amp; Distribusi.docx</div>
+                      <div className="text-zinc-500 text-[10px]">Template MoU supplier, vendor, dan mitra usaha</div>
                     </div>
                     <button onClick={() => alert("Mengunduh template NDA...")} className="font-bold text-blue-600 hover:underline">
                       Unduh
@@ -352,7 +352,7 @@ export default function AkunPage() {
                 <div className="space-y-2 text-xs">
                   <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
                     <div className="font-bold text-zinc-950">Kalkulator Runway & Burn Rate</div>
-                    <div className="text-zinc-500 text-[10px] mt-1">Hitung berapa bulan kas startup Anda bertahan berdasarkan biaya tetap bulanan.</div>
+                    <div className="text-zinc-500 text-[10px] mt-1">Hitung berapa bulan kas usaha Anda bertahan berdasarkan biaya operasional bulanan.</div>
                   </div>
                   <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
                     <div className="font-bold text-zinc-950">Generator Invoice Cepat</div>

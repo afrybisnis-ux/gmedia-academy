@@ -97,8 +97,8 @@ export default function SuperAdminPage() {
               <span className="text-xs font-semibold uppercase tracking-wider">Total Terdaftar</span>
               <Users className="w-4 h-4 text-zinc-700" strokeWidth={1.5} />
             </div>
-            <div className="text-2xl font-bold font-mono text-zinc-950">2.846 User</div>
-            <div className="text-[11px] text-emerald-600 mt-1 font-medium">+142 pekan ini</div>
+            <div className="text-2xl font-bold font-mono text-zinc-950">{usersList.length} Akun</div>
+            <div className="text-[11px] text-emerald-600 mt-1 font-medium">Data akun aktif di sistem</div>
           </div>
 
           <div className="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs">

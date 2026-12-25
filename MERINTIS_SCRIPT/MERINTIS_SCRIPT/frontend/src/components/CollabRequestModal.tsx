@@ -2,29 +2,29 @@
 
 import React, { useState } from "react";
 import {
-  EnrichedFounder,
-  CommitmentLevel,
-  EquityExpectation,
   useMatchmaking,
+  type BusinessMember,
+  type CollabGoal,
+  type CollabScheme,
 } from "@/context/MatchmakingContext";
+import { COLLAB_GOALS, COLLAB_SCHEMES } from "@/lib/b2b-matchmaking";
 import { useAuth } from "@/context/AuthContext";
 import {
   X,
   Send,
-  Sparkles,
+  Handshake,
   Lock,
   AlertCircle,
   CheckCircle2,
   Briefcase,
   Layers,
   Link as LinkIcon,
-  HelpCircle,
 } from "lucide-react";
 
 interface CollabRequestModalProps {
   isOpen: boolean;
   onClose: () => void;
-  recipient: EnrichedFounder | null;
+  recipient: BusinessMember | null;
   onSuccess?: () => void;
 }
 
@@ -37,13 +37,10 @@ export default function CollabRequestModal({
   const { user } = useAuth();
   const { sendCollabRequest } = useMatchmaking();
 
-  const [ideaSummary, setIdeaSummary] = useState("");
-  const [roleOffered, setRoleOffered] = useState("CTO / Tech Co-Founder");
-  const [proposedCommitment, setProposedCommitment] =
-    useState<CommitmentLevel>("Full-time Ready");
-  const [proposedEquity, setProposedEquity] =
-    useState<EquityExpectation>("50/50 Equal Split");
-  const [deckUrl, setDeckUrl] = useState("");
+  const [proposalSummary, setProposalSummary] = useState("");
+  const [collabGoal, setCollabGoal] = useState<CollabGoal>("Cari Supplier / Vendor");
+  const [proposedScheme, setProposedScheme] = useState<CollabScheme>("Pengadaan / Beli Putus");
+  const [catalogUrl, setCatalogUrl] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -51,61 +48,37 @@ export default function CollabRequestModal({
 
   const currentUserId = user?.id || "usr-member";
   const currentUserName = user?.name || "Budi Santoso";
-  const currentUserRole = user?.category || "Founder — KargoKita";
-  const isSelf = currentUserId === recipient.id;
+  const currentUserRole = user?.category || "Pemilik Usaha — KargoKita";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-
-    if (isSelf) {
-      setErrorMsg("Anda tidak dapat mengirimkan ajakan kemitraan ke profil Anda sendiri.");
-      return;
-    }
-
-    if (ideaSummary.trim().length < 30) {
-      setErrorMsg("Ringkasan ide/masalah minimal 30 karakter agar calon partner memahami konteks bisnis Anda.");
-      return;
-    }
-
-    if (deckUrl.trim() && !/^https?:\/\/.+/i.test(deckUrl.trim())) {
-      setErrorMsg("Format tautan deck/portfolio harus diawali dengan http:// atau https://");
-      return;
-    }
-
     setIsSubmitting(true);
 
-    try {
-      const ok = sendCollabRequest({
-        senderId: currentUserId,
-        senderName: currentUserName,
-        senderRole: currentUserRole,
-        senderAvatar: user?.avatarInitials || "BS",
-        recipientId: recipient.id,
-        recipientName: recipient.name,
-        ideaSummary: ideaSummary.trim(),
-        roleOffered,
-        proposedCommitment,
-        proposedEquity,
-        deckUrl: deckUrl.trim() || undefined,
-      });
+    const result = sendCollabRequest({
+      senderId: currentUserId,
+      senderName: currentUserName,
+      senderRole: currentUserRole,
+      senderAvatar: user?.avatarInitials || "BS",
+      recipientId: recipient.id,
+      recipientName: recipient.name,
+      collabGoal,
+      proposedScheme,
+      proposalSummary: proposalSummary.trim(),
+      catalogUrl: catalogUrl.trim() || undefined,
+    });
 
-      if (!ok) {
-        setErrorMsg("Anda sudah memiliki permintaan kerja sama aktif yang menunggu respon dari founder ini.");
-        setIsSubmitting(false);
-        return;
-      }
-
-      // Reset and close
-      setIdeaSummary("");
-      setDeckUrl("");
+    if (!result.ok) {
+      setErrorMsg(result.error);
       setIsSubmitting(false);
-      if (onSuccess) onSuccess();
-      onClose();
-    } catch {
-      setErrorMsg("Gagal mengirim ajakan. Silakan coba kembali.");
-      setIsSubmitting(false);
+      return;
     }
+
+    setProposalSummary("");
+    setCatalogUrl("");
+    setIsSubmitting(false);
+    if (onSuccess) onSuccess();
+    onClose();
   };
 
   return (
@@ -126,14 +99,14 @@ export default function CollabRequestModal({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-zinc-950 text-base">
-                  Ajak Kolaborasi: {recipient.name}
+                  Ajak Kerja Sama: {recipient.name}
                 </h3>
                 {recipient.isVerified && (
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 )}
               </div>
               <p className="text-xs text-zinc-500">
-                {recipient.role} • {recipient.city}
+                {recipient.company} • {recipient.city}
               </p>
             </div>
           </div>
@@ -150,143 +123,122 @@ export default function CollabRequestModal({
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5">
           {/* Recipient Focus Callout */}
           <div className="p-3.5 rounded-xl bg-blue-50/60 border border-blue-100/80 text-xs text-blue-900 flex items-start gap-2.5">
-            <Sparkles className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-            <div>
-              <span className="font-semibold text-blue-950">Fokus Partner yang Dicari:</span>
-              <p className="mt-0.5 text-blue-800 leading-relaxed">
-                {recipient.lookingFor}
+            <Handshake className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="text-blue-950">
+                <span className="font-semibold">Menawarkan:</span> {recipient.offers}
+              </p>
+              <p className="text-blue-800">
+                <span className="font-semibold">Sedang Mencari:</span> {recipient.needs}
               </p>
             </div>
           </div>
 
           {errorMsg && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2 font-medium">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
-          {/* Idea & Problem Pitch */}
-          <div>
-            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">
-              Pitch Masalah Pasar & Visi Bisnis <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              rows={3}
-              value={ideaSummary}
-              onChange={(e) => setIdeaSummary(e.target.value)}
-              placeholder="Jelaskan masalah riil yang ingin Anda pecahkan, target pengguna, dan validasi/traction awal yang sudah Anda capai..."
-              className="w-full text-xs sm:text-sm p-3 rounded-xl border border-zinc-200 bg-white text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-950 focus:border-transparent transition-all placeholder:text-zinc-400 leading-relaxed"
-              required
-            />
-            <div className="flex justify-between items-center mt-1">
-              <span className="text-[11px] text-zinc-400">
-                Minimal 30 karakter agar ajakan bermakna.
-              </span>
-              <span
-                className={`text-[11px] font-mono ${
-                  ideaSummary.trim().length >= 30 ? "text-emerald-600 font-semibold" : "text-zinc-400"
-                }`}
-              >
-                {ideaSummary.trim().length}/30+
-              </span>
-            </div>
-          </div>
-
-          {/* Role Offered */}
+          {/* Jenis Kolaborasi & Skema */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-zinc-800 mb-1.5 flex items-center gap-1.5">
+              <label className="block text-xs font-bold text-zinc-800 mb-1.5 flex items-center gap-1.5">
                 <Briefcase className="w-3.5 h-3.5 text-zinc-500" />
-                <span>Peran yang Ditawarkan</span>
+                Tujuan Kerja Sama *
               </label>
               <select
-                value={roleOffered}
-                onChange={(e) => setRoleOffered(e.target.value)}
-                className="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-zinc-200 bg-white text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-950 font-medium"
+                value={collabGoal}
+                onChange={(e) => setCollabGoal(e.target.value as CollabGoal)}
+                className="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-950 focus:bg-white"
               >
-                <option value="CTO / Tech Co-Founder">CTO / Tech Co-Founder</option>
-                <option value="Head of Product / Ops">Head of Product / Ops</option>
-                <option value="Business & Sales Co-Founder">Business & Sales Co-Founder</option>
-                <option value="Design & Growth Lead">Design & Growth Lead</option>
-                <option value="Advisory Partner / Mentor">Advisory Partner / Mentor</option>
+                {COLLAB_GOALS.map((goal) => (
+                  <option key={goal} value={goal}>
+                    {goal}
+                  </option>
+                ))}
               </select>
             </div>
 
-            {/* Proposed Commitment */}
             <div>
-              <label className="block text-xs font-semibold text-zinc-800 mb-1.5 flex items-center gap-1.5">
+              <label className="block text-xs font-bold text-zinc-800 mb-1.5 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-zinc-500" />
-                <span>Ekspektasi Komitmen Waktu</span>
+                Skema Kerja Sama *
               </label>
               <select
-                value={proposedCommitment}
-                onChange={(e) => setProposedCommitment(e.target.value as CommitmentLevel)}
-                className="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-zinc-200 bg-white text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-950 font-medium"
+                value={proposedScheme}
+                onChange={(e) => setProposedScheme(e.target.value as CollabScheme)}
+                className="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-950 focus:bg-white"
               >
-                <option value="Full-time Ready">Full-time Ready (Penuh Waktu)</option>
-                <option value="Part-time (Transisi)">Part-time (Hingga Pendanaan)</option>
-                <option value="Advisor / Weekend">Advisor / Weekend Eksplorasi</option>
+                {COLLAB_SCHEMES.map((scheme) => (
+                  <option key={scheme} value={scheme}>
+                    {scheme}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
 
-          {/* Equity & Compensation */}
+          {/* Ringkasan Penawaran / Kebutuhan */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-800 mb-1.5">
-              Skema Ekuitas yang Ditawarkan
-            </label>
-            <select
-              value={proposedEquity}
-              onChange={(e) => setProposedEquity(e.target.value as EquityExpectation)}
-              className="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-zinc-200 bg-white text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-950 font-medium"
-            >
-              <option value="50/50 Equal Split">50/50 Equal Split (Mitra Setara)</option>
-              <option value="20% - 40% Co-Founder">20% - 40% Co-Founder Saham</option>
-              <option value="10% - 20% Early Hire">10% - 20% Early Key Hire + Gaji</option>
-              <option value="Fleksibel / Sesuai Valuasi">Fleksibel / Sesuai Valuasi & Kontribusi</option>
-            </select>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-bold text-zinc-800">
+                Ringkasan Penawaran atau Kebutuhan Bisnis *
+              </label>
+              <span className="text-[11px] text-zinc-400">
+                {proposalSummary.trim().length} / min. 30 karakter
+              </span>
+            </div>
+            <textarea
+              rows={4}
+              value={proposalSummary}
+              onChange={(e) => setProposalSummary(e.target.value)}
+              placeholder="Jelaskan profil singkat usaha Anda, produk/jasa yang ditawarkan atau dicari, serta estimasi volume atau rencana tindak lanjut..."
+              className="w-full text-xs sm:text-sm p-3 rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-950 focus:bg-white resize-none"
+              required
+            />
           </div>
 
-          {/* Deck or Prototype Link */}
+          {/* Tautan Katalog */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-800 mb-1.5 flex items-center gap-1.5">
+            <label className="block text-xs font-bold text-zinc-800 mb-1.5 flex items-center gap-1.5">
               <LinkIcon className="w-3.5 h-3.5 text-zinc-500" />
-              <span>Tautan Pitch Deck / Prototype (Opsional)</span>
+              Tautan Katalog / Company Profile (Opsional)
             </label>
             <input
               type="url"
-              value={deckUrl}
-              onChange={(e) => setDeckUrl(e.target.value)}
-              placeholder="https://figma.com/... atau https://drive.google.com/..."
-              className="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-zinc-200 bg-white text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-950 font-normal placeholder:text-zinc-400"
+              value={catalogUrl}
+              onChange={(e) => setCatalogUrl(e.target.value)}
+              placeholder="https://usahaanda.id/katalog"
+              className="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-950 focus:bg-white"
             />
           </div>
 
-          {/* Privacy Note */}
-          <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-start gap-2.5 text-[11px] text-zinc-600 leading-relaxed">
-            <Lock className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+          {/* Privacy Notice */}
+          <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-[11px] text-zinc-600 flex items-center gap-2">
+            <Lock className="w-4 h-4 text-zinc-500 shrink-0" />
             <span>
-              <strong>Perlindungan Privasi:</strong> Nomor WhatsApp dan kontak langsung Anda dan {recipient.name} hanya akan saling terbuka setelah ajakan ini disetujui secara mutual.
+              Nomor WhatsApp kedua pihak baru terbuka setelah ajakan kerja sama ini disetujui di Kotak Ajakan.
             </span>
           </div>
 
-          {/* Footer Actions */}
-          <div className="pt-2 flex items-center justify-end gap-3 border-t border-zinc-100">
+          {/* Footer Buttons */}
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-zinc-100">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 transition-colors"
+              className="btn-secondary !py-2.5 !px-4 !text-xs"
             >
               Batal
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || isSelf}
-              className="btn-primary !py-2.5 !px-5 !text-xs disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+              disabled={isSubmitting}
+              className="btn-primary !py-2.5 !px-5 !text-xs"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>{isSubmitting ? "Mengirim..." : "Kirim Ajakan Kolaborasi"}</span>
+              <span>{isSubmitting ? "Mengirim..." : "Kirim Ajakan Kerja Sama"}</span>
             </button>
           </div>
         </form>

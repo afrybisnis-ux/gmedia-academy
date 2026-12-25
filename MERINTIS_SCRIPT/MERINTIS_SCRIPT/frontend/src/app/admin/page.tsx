@@ -34,31 +34,31 @@ const INITIAL_SUBMISSIONS: PendingSubmission[] = [
   {
     id: "sub-1",
     founderName: "Bambang Sudirman",
-    startupName: "TaniMakmur IoT",
-    category: "AgriTech",
-    stage: "Prototipe Siap Validasi",
+    startupName: "TaniMakmur Agribisnis",
+    category: "Agribisnis & Pangan",
+    stage: "Usaha Aktif (UMKM)",
     submittedAt: "10 menit yang lalu",
-    description: "Sensor kelembapan tanah berbasis IoT hemat daya untuk petani bawang di Brebes. Sudah diuji di 4 lahan percontohan.",
+    description: "Pemasok hasil panen dan nutrisi pertanian untuk distributor pangan di Jawa Tengah. Mencari mitra logistik berpendingin.",
     status: "pending",
   },
   {
     id: "sub-2",
     founderName: "Clarissa Dewi",
-    startupName: "EduSkill AI",
-    category: "EdTech",
-    stage: "MVP Meluncur",
+    startupName: "Lembaga Vokasi Nusantara",
+    category: "Pelatihan & Jasa B2B",
+    stage: "Berkembang (CV/PT)",
     submittedAt: "1 jam yang lalu",
-    description: "Tutor interaktif berbasis suara untuk pembelajaran bahasa Inggris vokasi bagi lulusan SMK.",
+    description: "Penyedia pelatihan komunikasi kerja dan sertifikasi administrasi untuk tim operasional perusahaan.",
     status: "pending",
   },
   {
     id: "sub-3",
     founderName: "Rendra Pratama",
-    startupName: "DaurUlang.id",
-    category: "CleanTech & Circular",
-    stage: "Ide Tervalidasi",
+    startupName: "DaurUlang Industri",
+    category: "Manufaktur & Pengolahan",
+    stage: "Usaha Aktif (CV)",
     submittedAt: "3 jam yang lalu",
-    description: "Marketplace penjemputan sampah plastik industri dengan sistem timbang digital dan penukaran poin tunai.",
+    description: "Layanan pengumpulan dan pengolahan limbah kemasan pabrik plastik untuk bahan baku daur ulang industri.",
     status: "pending",
   },
 ];
@@ -100,8 +100,8 @@ export default function AdminDashboard() {
 
   return (
     <DashboardLayout
-      title="Admin Panel — Moderasi & Kurasi"
-      subtitle="Verifikasi identitas founder, kurasi showcase bisnis, dan pantau standar komunitas."
+      title="Admin Panel — Moderasi & Kurasi Usaha"
+      subtitle="Verifikasi identitas pemilik usaha, kurasi direktori bisnis, dan pantau standar komunitas pengusaha."
     >
       <div className="space-y-6">
         {/* Notification Alert */}
@@ -125,9 +125,9 @@ export default function AdminDashboard() {
             <div className="text-[11px] text-amber-600 mt-0.5 font-medium">Perlu tindakan admin</div>
           </div>
           <div className="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs">
-            <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Showcase Disetujui</div>
-            <div className="text-2xl font-bold font-mono text-zinc-950 mt-1">{24 + approvedCount} Startup</div>
-            <div className="text-[11px] text-emerald-600 mt-0.5 font-medium">Aktif di direktori publik</div>
+            <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Usaha Disetujui</div>
+            <div className="text-2xl font-bold font-mono text-zinc-950 mt-1">{approvedCount} Usaha</div>
+            <div className="text-[11px] text-emerald-600 mt-0.5 font-medium">Disetujui pada sesi ini</div>
           </div>
           <div className="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs">
             <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Laporan Komunitas</div>
@@ -145,9 +145,9 @@ export default function AdminDashboard() {
         <div className="bg-white border border-zinc-200 rounded-2xl p-6 shadow-xs">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-5 border-b border-zinc-100 gap-3">
             <div>
-              <h3 className="text-base font-bold text-zinc-950">Antrean Verifikasi Profil & Startup Baru</h3>
+              <h3 className="text-base font-bold text-zinc-950">Antrean Verifikasi Profil &amp; Usaha Baru</h3>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Evaluasi keaslian profil, kejelasan manifesto ide, dan kesiapan berkas pitch deck.
+                Evaluasi keaslian profil pemilik usaha, kejelasan penawaran B2B, dan kelengkapan informasi bisnis.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -171,7 +171,7 @@ export default function AdminDashboard() {
                     </span>
                   </div>
                   <p className="text-xs text-zinc-500">
-                    Founder: <strong className="text-zinc-800">{sub.founderName}</strong> • Tahap: {sub.stage}
+                    Pemilik Usaha: <strong className="text-zinc-800">{sub.founderName}</strong> • Skala: {sub.stage}
                   </p>
                   <p className="text-xs text-zinc-600 leading-relaxed pt-1">
                     "{sub.description}"
@@ -217,9 +217,9 @@ export default function AdminDashboard() {
         <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-5">
           <div className="text-xs font-bold text-zinc-950 mb-2">Panduan Moderasi MERINTIS:</div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-zinc-600">
-            <div>✓ Pastikan founder menyertakan profil LinkedIn atau portofolio riil.</div>
-            <div>✓ Tolak pengajuan berbasis skema cepat kaya, judi, atau MLM.</div>
-            <div>✓ Berikan catatan konstruktif apabila ide masih membutuhkan perbaikan detail.</div>
+            <div>✓ Pastikan pemilik usaha menyertakan informasi bisnis atau legalitas yang jelas.</div>
+            <div>✓ Tolak pengajuan berbasis skema cepat kaya, judi, atau penipuan.</div>
+            <div>✓ Berikan catatan konstruktif apabila profil usaha masih perlu dilengkapi.</div>
           </div>
         </div>
       </div>

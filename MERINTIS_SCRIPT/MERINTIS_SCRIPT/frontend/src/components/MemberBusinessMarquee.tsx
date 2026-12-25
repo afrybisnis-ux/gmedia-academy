@@ -179,17 +179,17 @@ export default function MemberBusinessMarquee() {
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span>Ekosistem Bisnis Member</span>
+              <span>Etalase Usaha Anggota</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 mt-2">
-              Usaha &amp; Startup yang Dibangun Bersama Komunitas
+              Usaha Anggota yang Aktif Berkolaborasi
             </h2>
             <p className="text-sm text-zinc-600 mt-1.5 max-w-2xl">
               {trimmedQuery
-                ? `Menampilkan ${filteredBusinesses.length} bisnis cocok untuk "${query.trim()}"`
+                ? `Menampilkan ${filteredBusinesses.length} usaha cocok untuk "${query.trim()}"`
                 : isLiveCount
-                  ? `${businesses.length} bisnis member terkurasi yang aktif berkolaborasi dan membuka peluang kemitraan.`
-                  : "Contoh portofolio usaha terkurasi dari member aktif lintas sektor di Indonesia."}
+                  ? `${businesses.length} usaha anggota terkurasi yang aktif membuka peluang kerja sama B2B.`
+                  : "Portofolio usaha terkurasi dari anggota komunitas pengusaha lintas sektor di Indonesia."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">

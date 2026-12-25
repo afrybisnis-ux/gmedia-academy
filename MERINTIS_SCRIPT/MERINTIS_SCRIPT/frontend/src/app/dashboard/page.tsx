@@ -85,42 +85,30 @@ export default function CommunityHomePage() {
 
           <div className="relative z-10 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-[11px] font-bold uppercase tracking-wider mb-5">
-              <span>ENTREPRENEUR CIRCLE</span>
+              <span>KOMUNITAS PENGUSAHA MERINTIS</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-3">
-              Meet People Who <br />
-              <span className="italic font-serif font-normal text-blue-200">Are Building Something.</span>
+              Temui Pengusaha yang <br />
+              <span className="italic font-serif font-normal text-blue-200">Tumbuh dan Berkolaborasi Bersama.</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-zinc-300 mb-8 font-medium">
-              Founder • Business Owner • Professional
+            <p className="text-sm sm:text-base text-zinc-300 mb-6 font-medium">
+              Pemilik UMKM • Owner PT/CV • Supplier &amp; Vendor • Peserta Pelatihan Bisnis
             </p>
-
-            <div className="flex items-center gap-8 text-sm">
-              <div>
-                <div className="text-2xl font-bold font-mono">2.000+</div>
-                <div className="text-xs text-zinc-400 font-medium">Members</div>
-              </div>
-              <div className="h-8 w-px bg-white/20" />
-              <div>
-                <div className="text-2xl font-bold font-mono">100+</div>
-                <div className="text-xs text-zinc-400 font-medium">Events & Meetups</div>
-              </div>
-            </div>
           </div>
 
           {/* Floating Card inside Hero */}
-          <div className="mt-8 bg-white text-zinc-900 rounded-2xl p-4 sm:p-5 flex items-center justify-between shadow-xl">
+          <div className="mt-6 bg-white text-zinc-900 rounded-2xl p-4 sm:p-5 flex items-center justify-between shadow-xl">
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-sm sm:text-base text-zinc-950">MERINTIS Network</span>
+                <span className="font-bold text-sm sm:text-base text-zinc-950">Jejaring Pengusaha B2B</span>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 uppercase">
-                  NETWORK
+                  MATCHMAKING
                 </span>
               </div>
               <p className="text-xs text-zinc-500 mt-1">
-                Akses direktori founder, resource toolkit, dan event komunitas
+                Temukan supplier, distributor, klien B2B, dan jadwal pelatihan bisnis terdekat
               </p>
             </div>
             <Link
@@ -207,14 +195,11 @@ export default function CommunityHomePage() {
 
         {/* ───────── APA ITU MERINTIS? (3 CARDS) ───────── */}
         <div>
-          <div className="text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-1">
-            APA ITU MERINTIS?
-          </div>
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 mb-2">
-            Ekosistem untuk Builder & Pengusaha
+            Ruang Kolaborasi untuk Pemilik Usaha &amp; Peserta Pelatihan
           </h2>
           <p className="text-xs sm:text-sm text-zinc-500 max-w-2xl mb-5 leading-relaxed">
-            Bukan sekadar grup diskusi. MERINTIS adalah platform aktif tempat founder menemukan partner, menghadiri event, dan mengakselerasi bisnis mereka.
+            MERINTIS mempertemukan pengusaha lintas sektor untuk saling mengenal produk dan kebutuhan bisnisnya, mengikuti pelatihan praktis, serta menjalin kerja sama B2B.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -224,14 +209,14 @@ export default function CommunityHomePage() {
                   <Users className="w-5 h-5" strokeWidth={1.5} />
                 </div>
                 <h3 className="text-sm font-bold text-zinc-950 mb-2">
-                  Temukan Partner & Co-Founder
+                  Matchmaking Pengusaha B2B
                 </h3>
                 <p className="text-xs text-zinc-500 leading-relaxed mb-4">
-                  Jelajahi direktori ratusan founder dan builder terkurasi. Cari mitra teknis, partner bisnis, atau kolaborasi lintas industri.
+                  Cari supplier, vendor, distributor, atau partner proyek berdasarkan sektor dan skala usaha, lalu kirim ajakan kerja sama langsung.
                 </p>
               </div>
               <Link href="/network" className="text-xs font-bold text-[#0f3d64] hover:underline flex items-center gap-1">
-                Buka Network <ChevronRight className="w-3.5 h-3.5" />
+                Buka Jejaring B2B <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
@@ -241,14 +226,14 @@ export default function CommunityHomePage() {
                   <Calendar className="w-5 h-5" strokeWidth={1.5} />
                 </div>
                 <h3 className="text-sm font-bold text-zinc-950 mb-2">
-                  Ikuti Meetup & Event
+                  Pelatihan &amp; Business Matching
                 </h3>
                 <p className="text-xs text-zinc-500 leading-relaxed mb-4">
-                  Hadiri sesi networking santai, diskusi bisnis mendalam, dan agenda berkumpul bareng para founder di kotamu.
+                  Ikuti kelas operasional bisnis, workshop legalitas, dan sesi temu bisnis antar pemilik usaha di kota Anda.
                 </p>
               </div>
               <Link href="/event" className="text-xs font-bold text-[#0f3d64] hover:underline flex items-center gap-1">
-                Cek Event <ChevronRight className="w-3.5 h-3.5" />
+                Lihat Jadwal Pelatihan <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
@@ -258,10 +243,10 @@ export default function CommunityHomePage() {
                   <FileText className="w-5 h-5" strokeWidth={1.5} />
                 </div>
                 <h3 className="text-sm font-bold text-zinc-950 mb-2">
-                  Akses Dokumen & Toolkit Bisnis
+                  Dokumen &amp; Toolkit Usaha
                 </h3>
                 <p className="text-xs text-zinc-500 leading-relaxed mb-4">
-                  Dapatkan template perjanjian legal siap pakai (NDA, Founders Agreement, MoU bagi hasil), kalkulator operasional, dan panduan bisnis praktis.
+                  Akses template kontrak kerja sama B2B (NDA, MoU distribusi, perjanjian vendor), kalkulator usaha, dan panduan praktis.
                 </p>
               </div>
               <Link href="/akun" className="text-xs font-bold text-[#0f3d64] hover:underline flex items-center gap-1">
@@ -271,21 +256,18 @@ export default function CommunityHomePage() {
           </div>
         </div>
 
-        {/* ───────── DIREKTORI FOUNDER ───────── */}
+        {/* ───────── DIREKTORI PENGUSAHA ───────── */}
         <div>
           <div className="flex items-center justify-between mb-3">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                DIREKTORI FOUNDER
+                DIREKTORI PENGUSAHA
               </div>
               <div className="flex items-center gap-2 mt-0.5">
-                <h2 className="text-lg font-bold text-zinc-950">Founder & Bisnis Lokal</h2>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-[#0f3d64] border border-blue-100">
-                  1.100+ MEMBER
-                </span>
+                <h2 className="text-lg font-bold text-zinc-950">Pemilik Usaha &amp; Bisnis Anggota</h2>
               </div>
               <p className="text-xs text-zinc-500 mt-1">
-                Terhubung langsung dengan ratusan founder, builder, dan pemilik bisnis terkurasi di ekosistem MERINTIS.
+                Kenali pemilik usaha dari berbagai sektor yang aktif membuka peluang kerja sama B2B di MERINTIS.
               </p>
             </div>
             <Link href="/network" className="text-xs font-bold text-[#0f3d64] hover:underline hidden sm:flex items-center gap-1">

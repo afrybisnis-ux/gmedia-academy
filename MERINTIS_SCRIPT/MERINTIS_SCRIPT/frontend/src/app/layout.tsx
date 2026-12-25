@@ -11,13 +11,22 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "MERINTIS — Bangun Relasi. Kembangkan Bisnis. Wujudkan Impian.",
+  title: "MERINTIS — Komunitas Pengusaha & Jaringan Kolaborasi B2B Indonesia",
   description:
-    "Platform kolaborasi bisnis untuk founder Indonesia. Temukan co-founder, mentor, investor, dan peluang bisnis di satu tempat.",
-  keywords: ["startup", "founder", "bisnis", "Indonesia", "kolaborasi", "networking", "merintis"],
+    "Komunitas pengusaha dan pelatihan bisnis di Indonesia. Temukan supplier, vendor, distributor, klien B2B, dan mitra kerja sama usaha di satu tempat.",
+  keywords: [
+    "komunitas pengusaha",
+    "pelatihan bisnis",
+    "kolaborasi B2B",
+    "jejaring bisnis",
+    "UMKM Indonesia",
+    "business matching",
+    "merintis",
+  ],
   openGraph: {
-    title: "MERINTIS — Platform Kolaborasi Bisnis Indonesia",
-    description: "Bangun Relasi. Kembangkan Bisnis. Wujudkan Impian.",
+    title: "MERINTIS — Komunitas Pengusaha & Jaringan Kolaborasi B2B Indonesia",
+    description:
+      "Temukan mitra bisnis yang tepat, ikut pelatihan praktis, dan bangun kerja sama B2B bersama pengusaha Indonesia.",
     type: "website",
   },
 };

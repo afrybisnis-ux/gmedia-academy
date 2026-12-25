@@ -12,7 +12,7 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [category, setCategory] = useState("Founder Bisnis");
+  const [category, setCategory] = useState("Pemilik Usaha / UMKM");
   const [error, setError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -44,10 +44,10 @@ export default function RegisterPage() {
         </div>
 
         <h2 className="mt-4 text-2xl font-bold tracking-tight text-zinc-950">
-          Daftar Sebagai Founder
+          Daftar Anggota Pengusaha
         </h2>
         <p className="mt-1 text-sm text-zinc-600">
-          Bergabung bersama 2.800+ founder dan temukan partner terbaik untuk bisnis Anda.
+          Bergabung bersama komunitas pengusaha dan mulai bangun kerja sama B2B.
         </p>
       </div>
 
@@ -87,7 +87,7 @@ export default function RegisterPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="dimas@startup.id"
+                  placeholder="dimas@usahaanda.id"
                   required
                   className="w-full text-sm bg-zinc-50 border border-zinc-200 rounded-lg pl-9 pr-3 py-2.5 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-950 focus:bg-white"
                 />
@@ -113,7 +113,7 @@ export default function RegisterPage() {
 
             <div>
               <label className="block text-xs font-semibold text-zinc-700 uppercase tracking-wider mb-1.5">
-                Kategori Keahlian / Peran
+                Peran Usaha Anda
               </label>
               <div className="relative">
                 <select
@@ -121,10 +121,11 @@ export default function RegisterPage() {
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full text-sm bg-zinc-50 border border-zinc-200 rounded-lg px-3 py-2.5 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-950 focus:bg-white"
                 >
-                  <option value="Founder Bisnis / CEO">Founder Bisnis / CEO</option>
-                  <option value="Co-Founder Teknis / CTO">Co-Founder Teknis / CTO</option>
-                  <option value="Product & Growth Lead">Product & Growth Lead</option>
-                  <option value="Angel Investor & Mentor">Angel Investor & Mentor</option>
+                  <option value="Pemilik Usaha / UMKM">Pemilik Usaha / UMKM</option>
+                  <option value="Direktur / Owner PT atau CV">Direktur / Owner PT atau CV</option>
+                  <option value="Supplier / Manufaktur">Supplier / Manufaktur</option>
+                  <option value="Distributor / Reseller">Distributor / Reseller</option>
+                  <option value="Penyedia Jasa B2B">Penyedia Jasa B2B</option>
                 </select>
               </div>
             </div>
