@@ -2,6 +2,12 @@
   --gm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* Hide removed landing sections without breaking React reconciliation */
+section[aria-label="Ringkasan Kapabilitas Platform"],
+section#fitur {
+  display: none !important;
+}
+
 /* Mobile-native platform baseline (applies cleanly across landing page) */
 html {
   -webkit-tap-highlight-color: transparent;

@@ -333,8 +333,18 @@
     var link = document.createElement("link");
     link.id = "gm-marquee-css";
     link.rel = "stylesheet";
-    link.href = "/member-marquee.css?v=4";
+    link.href = "/member-marquee.css?v=5";
     document.head.appendChild(link);
+  }
+
+  function hideRemovedSections() {
+    var targets = document.querySelectorAll(
+      'section[aria-label="Ringkasan Kapabilitas Platform"], section#fitur'
+    );
+    targets.forEach(function (el) {
+      el.style.display = "none";
+      el.setAttribute("aria-hidden", "true");
+    });
   }
 
   function init() {
@@ -343,6 +353,7 @@
     }
 
     ensureStylesheet();
+    hideRemovedSections();
 
     fetch("/api/index.php", { headers: { Accept: "application/json" } })
       .then(function (r) {

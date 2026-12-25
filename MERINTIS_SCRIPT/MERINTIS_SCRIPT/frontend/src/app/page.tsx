@@ -703,9 +703,7 @@ export default function Home() {
     <main className="min-h-screen bg-white text-zinc-950 selection:bg-zinc-200">
       <Navbar />
       <Hero />
-      <MetricsBar />
       <MemberBusinessMarquee />
-      <Features />
       <HowItWorks />
       <Testimonials />
       <FAQ />
