@@ -123,19 +123,19 @@
     document.title = brand + " — Portofolio Usaha";
     const initials = brand.slice(0, 2).toUpperCase();
     const logoSrc = safeUrl(biz.logoUrl);
-    const bannerSrc = safeUrl(biz.bannerUrl);
+    const customBannerSrc = safeUrl(biz.bannerUrl);
+    const effectiveBannerSrc = customBannerSrc || "/business/portfolio/default-banner.svg";
     const logoHtml = logoSrc
       ? '<img class="pf-logo pf-logo-overlap" src="' + escapeHtml(logoSrc) + '" alt="' + escapeHtml(brand) + '" />'
       : '<div class="pf-logo pf-logo-overlap">' + escapeHtml(initials) + '</div>';
 
     const bannerHtml =
-      '<div class="pf-banner' + (bannerSrc ? '' : ' pf-banner-empty') + '">' +
-        (bannerSrc
-          ? '<img class="pf-banner-img" src="' + escapeHtml(bannerSrc) + '" alt="Banner ' + escapeHtml(brand) + '" /><div class="pf-banner-scrim"></div>'
-          : '') +
+      '<div class="pf-banner">' +
+        '<img class="pf-banner-img" src="' + escapeHtml(effectiveBannerSrc) + '" alt="Banner ' + escapeHtml(brand) + '" />' +
+        '<div class="pf-banner-scrim"></div>' +
         (canEdit
           ? '<button type="button" class="pf-btn pf-banner-edit-btn" id="btn-edit-banner">' +
-              (bannerSrc ? 'Ganti Banner' : '+ Pasang Banner Bisnis') +
+              (customBannerSrc ? 'Ganti Banner' : '+ Ganti Banner Bisnis') +
             '</button>'
           : '') +
       '</div>';
