@@ -450,57 +450,6 @@
     document.getElementById("pf-modal-backdrop").hidden = false;
     document.getElementById("btn-close-modal").onclick = closeModal;
     document.getElementById("btn-cancel-modal").onclick = closeModal;
-
-    function renderBannerPreview() {
-      const prev = document.getElementById("ef-banner-preview");
-      const removeBtn = document.getElementById("btn-remove-banner");
-      if (!prev) return;
-      if (draftBannerUrl) {
-        prev.innerHTML = '<img src="' + escapeHtml(draftBannerUrl) + '" alt="Preview Banner Bisnis" />';
-        prev.style.padding = "0";
-        if (removeBtn) removeBtn.hidden = false;
-      } else {
-        prev.innerHTML = '<span>Belum ada banner bisnis. Unggah gambar PNG, JPG, atau WebP rasio 16:9 (mis. 1280×720 atau 1344×756 px).</span>';
-        prev.style.padding = "12px";
-        if (removeBtn) removeBtn.hidden = true;
-      }
-    }
-
-    renderBannerPreview();
-
-    const bannerFileInput = document.getElementById("ef-banner-file");
-    if (bannerFileInput) {
-      bannerFileInput.onchange = function () {
-        const file = bannerFileInput.files && bannerFileInput.files[0];
-        if (!file) return;
-        if (file.size > 2 * 1024 * 1024) {
-          showToast("Ukuran foto sampul maksimal 2 MB.");
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = async function () {
-          try {
-            showToast("Mengunggah banner bisnis...");
-            const res = await apiPost({ action: "upload_portfolio_image", imageBase64: reader.result });
-            draftBannerUrl = res.imageUrl;
-            renderBannerPreview();
-            showToast("Banner bisnis berhasil diunggah! Klik Simpan Portofolio.");
-          } catch (err) {
-            showToast(err.message);
-          }
-        };
-        reader.readAsDataURL(file);
-      };
-    }
-
-    const removeBannerBtn = document.getElementById("btn-remove-banner");
-    if (removeBannerBtn) {
-      removeBannerBtn.onclick = function () {
-        draftBannerUrl = "";
-        if (bannerFileInput) bannerFileInput.value = "";
-        renderBannerPreview();
-      };
-    }
     document.getElementById("pf-collab-form").onsubmit = async function (e) {
       e.preventDefault();
       try {
