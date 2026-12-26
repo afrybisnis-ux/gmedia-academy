@@ -2,15 +2,7 @@
   "use strict";
   if (typeof window === "undefined") return;
 
-  var COLORS = ["#0f3d64", "#2563eb", "#059669", "#d97706", "#e11d48", "#7c3aed", "#18181b"];
-  var GENERIC_NAMES = {
-    "": true,
-    "-": true,
-    "rintisan bisnis & kewirausahaan": true,
-    "belum ada": true,
-    "none": true,
-    "n/a": true
-  };
+  var COLORS = ["#02539e", "#0f3d64", "#2563eb", "#059669", "#d97706", "#e11d48", "#7c3aed"];
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -45,11 +37,17 @@
   }
 
   function ensureStylesheet() {
-    if (document.getElementById("gm-dashboard-marquee-css")) return;
+    var existing = document.getElementById("gm-dashboard-marquee-css");
+    if (existing) {
+      if (existing.getAttribute("href") !== "/dashboard-marquee.css?v=2") {
+        existing.setAttribute("href", "/dashboard-marquee.css?v=2");
+      }
+      return;
+    }
     var link = document.createElement("link");
     link.id = "gm-dashboard-marquee-css";
     link.rel = "stylesheet";
-    link.href = "/dashboard-marquee.css?v=1";
+    link.href = "/dashboard-marquee.css?v=2";
     document.head.appendChild(link);
   }
 
@@ -62,218 +60,273 @@
     return out;
   }
 
+  function sampleDiverseMembers(founders, maxCount) {
+    if (!Array.isArray(founders) || founders.length === 0) return [];
+    var byBatch = {};
+    founders.forEach(function (f) {
+      if (!f || !f.name) return;
+      var b = String(f.batch || 1);
+      if (!byBatch[b]) byBatch[b] = [];
+      byBatch[b].push(f);
+    });
+    var keys = Object.keys(byBatch).sort(function (a, b) { return Number(a) - Number(b); });
+    var result = [];
+    var round = 0;
+    while (result.length < maxCount) {
+      var added = false;
+      for (var i = 0; i < keys.length && result.length < maxCount; i++) {
+        var bucket = byBatch[keys[i]];
+        if (bucket[round]) {
+          result.push(bucket[round]);
+          added = true;
+        }
+      }
+      if (!added) break;
+      round++;
+    }
+    return result;
+  }
+
   function extractMembers(payload) {
     var data = (payload && payload.data) || payload || {};
     var founders = Array.isArray(data.founders) ? data.founders : [];
-    var users = Array.isArray(data.users) ? data.users : [];
-    var source = founders.length > 0 ? founders : users;
-    var list = [];
-    var seen = {};
-
-    source.forEach(function (item, idx) {
-      if (!item || typeof item !== "object") return;
-      var name = String(item.name || item.founderName || "").trim();
-      if (!name || name.toLowerCase().indexOf("admin") !== -1) return;
-      var key = name.toLowerCase();
-      if (seen[key]) return;
-      seen[key] = true;
-
-      var company = String(item.company || item.startupName || item.businessName || "").trim();
-      if (GENERIC_NAMES[company.toLowerCase()]) company = "Anggota Komunitas";
-
-      list.push({
-        id: String(item.id || "mem-" + idx),
-        name: name,
-        role: String(item.role || item.position || "Pemilik Usaha").trim(),
-        company: company || "Anggota Komunitas",
-        entity: String(item.entityName || item.legalName || "").trim(),
-        sector: String(item.sector || item.category || "Komunitas Bisnis").trim(),
-        city: String(item.city || "Indonesia").trim(),
-        avatarUrl: safeImg(item.avatarUrl || item.photoUrl || ""),
-        verified: item.isVerified !== false
-      });
+    var picked = sampleDiverseMembers(founders, 20);
+    return picked.map(function (f, idx) {
+      return {
+        id: String(f.id || "m-" + idx),
+        name: String(f.name || "Anggota").trim(),
+        role: String(f.role || f.position || "Founder Bisnis / Wirausaha").trim(),
+        company: String(f.company || "Rintisan Bisnis & Kewirausahaan").trim(),
+        sector: String(f.sector || f.roleCategory || "Business & Sales").trim(),
+        city: String(f.city || "Yogyakarta").trim(),
+        batch: Number(f.batch || 1),
+        initials: String(f.initials || initials(f.name || "")).toUpperCase(),
+        verified: f.isVerified !== false
+      };
     });
-
-    if (list.length === 0) {
-      return [
-        { id: "fm-1", name: "Sancaka Chasyer", role: "CEO", company: "Lingkar Satwa Indonesia", entity: "PT Lingkar Satwa Indonesia", sector: "Agribisnis", city: "Surabaya", avatarUrl: "", verified: true },
-        { id: "fm-2", name: "Zain Al Multazam", role: "CEO", company: "Peduly", entity: "PT Peduly Gotong Royong", sector: "Teknologi & Digital", city: "Surabaya", avatarUrl: "", verified: true },
-        { id: "fm-3", name: "Kahfi Muhammad", role: "Managing Director", company: "Eventime Indonesia", entity: "CV Eventime Creative Media", sector: "Jasa & Agensi", city: "Yogyakarta", avatarUrl: "", verified: true },
-        { id: "fm-4", name: "Arif Pratama", role: "Owner", company: "KargoCepat Nusantara", entity: "PT Solusi Rantai Distribusi", sector: "Logistik B2B", city: "Surabaya", avatarUrl: "", verified: true }
-      ];
-    }
-    return list;
   }
 
   function extractBusinesses(payload) {
     var data = (payload && payload.data) || payload || {};
     var subs = Array.isArray(data.submissions) ? data.submissions : [];
+    var founders = Array.isArray(data.founders) ? data.founders : [];
     var list = [];
     var seen = {};
 
     subs.forEach(function (s, idx) {
-      if (!s || typeof s !== "object") return;
-      if (String(s.status || "").toLowerCase() !== "approved") return;
-      var name = String(s.startupName || s.companyName || s.name || "").trim();
-      if (!name || GENERIC_NAMES[name.toLowerCase()]) return;
-      var key = name.toLowerCase();
-      if (seen[key]) return;
-      seen[key] = true;
-
+      if (!s || String(s.status || "").toLowerCase() !== "approved") return;
+      var name = String(s.startupName || s.companyName || "").trim();
+      if (!name) return;
+      seen[name.toLowerCase()] = true;
       list.push({
-        id: String(s.id || "biz-" + idx),
+        id: String(s.id || "sub-" + idx),
         name: name,
-        legalName: String(s.legalName || "").trim(),
-        category: String(s.category || "Bisnis Anggota").trim(),
-        city: String(s.city || "Indonesia").trim(),
-        tagline: String(s.tagline || s.description || "Terbuka untuk kolaborasi B2B bersama anggota komunitas.").trim(),
+        owner: String(s.founderName || "Anggota").trim(),
+        batch: Number(s.batch || 8),
+        sector: String(s.category || "Bisnis Anggota").trim(),
+        city: String(s.city || "Yogyakarta").trim(),
         logoUrl: safeImg(s.logoUrl || ""),
-        founderName: String(s.founderName || "Anggota MERINTIS").trim(),
-        hasPortfolio: Boolean(s.id)
+        href: "/business/portfolio/?id=" + encodeURIComponent(String(s.id))
       });
     });
 
-    if (list.length === 0) {
-      return [
-        { id: "", name: "Reebit", legalName: "PT REEBIT UNTUK WANITA", category: "Ritel & E-Commerce", city: "Jakarta Selatan", tagline: "Brand fashion dan wellness terkurasi untuk perempuan aktif.", logoUrl: "", founderName: "Tim Reebit", hasPortfolio: false },
-        { id: "", name: "FUSIONIFY", legalName: "PT FUSIONIFY DIGITAL GROUP", category: "Teknologi & Digital", city: "Bandung", tagline: "Solusi perangkat lunak, sistem operasional, dan cloud bisnis.", logoUrl: "", founderName: "Tim FUSIONIFY", hasPortfolio: false },
-        { id: "", name: "Peduly", legalName: "PT Peduly Gotong Royong", category: "Teknologi & Sosial", city: "Surabaya", tagline: "Platform kolaborasi sosial dan donasi transparan.", logoUrl: "", founderName: "Tim Peduly", hasPortfolio: false },
-        { id: "", name: "KargoKita", legalName: "PT KargoKita Logistik Nusantara", category: "Logistik B2B", city: "Surabaya", tagline: "Pengiriman kargo darat antarkota Jawa-Bali untuk kebutuhan B2B.", logoUrl: "", founderName: "Tim KargoKita", hasPortfolio: false }
-      ];
-    }
+    var sampled = sampleDiverseMembers(founders, 18);
+    sampled.forEach(function (f, idx) {
+      var name = String(f.company || "Rintisan Bisnis & Kewirausahaan").trim();
+      var owner = String(f.name || "Anggota").trim();
+      var key = (name + "|" + owner).toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      list.push({
+        id: String(f.id || "fb-" + idx),
+        name: name,
+        owner: owner,
+        batch: Number(f.batch || 1),
+        sector: String(f.sector || f.roleCategory || "Business & Sales").trim(),
+        city: String(f.city || "Yogyakarta").trim(),
+        logoUrl: "",
+        href: "/business/"
+      });
+    });
+
     return list;
+  }
+
+  function extractBatches(payload) {
+    var data = (payload && payload.data) || payload || {};
+    var batches = Array.isArray(data.batches) ? data.batches : [];
+    var founders = Array.isArray(data.founders) ? data.founders : [];
+    var counts = {};
+    founders.forEach(function (f) {
+      var b = Number(f && f.batch);
+      if (b) counts[b] = (counts[b] || 0) + 1;
+    });
+    return batches.map(function (b) {
+      var num = Number(b.batchNumber || 0);
+      return {
+        batchNumber: num,
+        period: String(b.period || "").trim(),
+        status: String(b.status || "Alumni Lulus").trim(),
+        count: counts[num] || 0
+      };
+    });
   }
 
   function renderMemberCard(m) {
     var color = pickColor(m.name);
-    var avatarHtml = m.avatarUrl
-      ? '<div class="gm-dm-avatar" style="background:' + color + '"><img class="gm-dm-avatar-img" src="' + esc(m.avatarUrl) + '" alt="' + esc(m.name) + '" loading="lazy" onerror="this.parentNode.textContent=\'' + esc(initials(m.name)) + '\'" /></div>'
-      : '<div class="gm-dm-avatar" style="background:' + color + '">' + esc(initials(m.name)) + '</div>';
-
     return (
       '<a class="gm-dm-card" href="/network/">' +
         '<div>' +
-          '<div class="gm-dm-head">' +
-            avatarHtml +
+          '<div class="gm-dm-top-badges">' +
+            '<span class="gm-dm-pill-navy">BATCH ' + esc(m.batch) + '</span>' +
+            '<span class="gm-dm-pill-green">Member Aktif</span>' +
+          '</div>' +
+          '<div class="gm-dm-head" style="margin-top:12px;">' +
+            '<div class="gm-dm-avatar" style="background:' + color + '">' + esc(m.initials) + '</div>' +
             '<div class="gm-dm-title-wrap">' +
-              '<h4 class="gm-dm-name"><span>' + esc(m.name) + '</span>' + (m.verified ? '<span class="gm-dm-check" title="Terverifikasi">✓</span>' : '') + '</h4>' +
+              '<h4 class="gm-dm-name"><span>' + esc(m.name) + '</span>' + (m.verified ? '<span class="gm-dm-check">✓</span>' : '') + '</h4>' +
               '<p class="gm-dm-sub">' + esc(m.role) + '</p>' +
             '</div>' +
           '</div>' +
           '<div class="gm-dm-box" style="margin-top:12px;">' +
             '<div class="gm-dm-box-title">' + esc(m.company) + '</div>' +
-            '<div class="gm-dm-box-sub">' + esc(m.entity || m.sector) + '</div>' +
+            '<div class="gm-dm-box-sub">' + esc(m.sector) + '</div>' +
           '</div>' +
           '<div class="gm-dm-tags" style="margin-top:10px;">' +
-            '<span class="gm-dm-tag gm-dm-tag-blue">' + esc(m.sector) + '</span>' +
+            '<span class="gm-dm-tag">' + esc(m.sector) + '</span>' +
+            '<span class="gm-dm-tag">📍 ' + esc(m.city) + '</span>' +
           '</div>' +
         '</div>' +
-        '<div class="gm-dm-foot">' +
-          '<span class="gm-dm-city">📍 ' + esc(m.city) + '</span>' +
-          '<span class="gm-dm-cta">Lihat Profil &rarr;</span>' +
-        '</div>' +
+        '<div class="gm-dm-btn-full">Lihat Kohort Batch ' + esc(m.batch) + '</div>' +
       '</a>'
     );
   }
 
   function renderBusinessCard(b) {
-    var color = pickColor(b.name);
-    var href = b.hasPortfolio ? "/business/portfolio/?id=" + encodeURIComponent(b.id) : "/business/";
+    var color = pickColor(b.name + b.owner);
     var logoHtml = b.logoUrl
       ? '<div class="gm-dm-logo" style="background:#fff"><img class="gm-dm-logo-img" src="' + esc(b.logoUrl) + '" alt="' + esc(b.name) + '" loading="lazy" onerror="this.parentNode.style.background=\'' + color + '\';this.parentNode.textContent=\'' + esc(initials(b.name)) + '\'" /></div>'
-      : '<div class="gm-dm-logo" style="background:' + color + '">' + esc(initials(b.name)) + '</div>';
+      : '<div class="gm-dm-logo" style="background:' + color + '">' + esc(initials(b.owner || b.name)) + '</div>';
 
     return (
-      '<a class="gm-dm-card" href="' + esc(href) + '">' +
+      '<a class="gm-dm-card" href="' + esc(b.href) + '">' +
         '<div>' +
           '<div class="gm-dm-head">' +
             logoHtml +
             '<div class="gm-dm-title-wrap">' +
-              '<h4 class="gm-dm-name"><span>' + esc(b.name) + '</span><span class="gm-dm-check" title="Terverifikasi">✓</span></h4>' +
-              '<p class="gm-dm-sub">' + esc(b.legalName || b.founderName) + '</p>' +
+              '<h4 class="gm-dm-name"><span>' + esc(b.name) + '</span></h4>' +
+              '<p class="gm-dm-sub">' + esc(b.owner) + ' • Batch ' + esc(b.batch) + '</p>' +
             '</div>' +
           '</div>' +
-          '<p class="gm-dm-tagline" style="margin-top:10px;">' + esc(b.tagline) + '</p>' +
-          '<div class="gm-dm-tags" style="margin-top:10px;">' +
-            '<span class="gm-dm-tag gm-dm-tag-blue">' + esc(b.category) + '</span>' +
+          '<div class="gm-dm-tags" style="margin-top:12px;">' +
+            '<span class="gm-dm-tag gm-dm-tag-blue">BATCH ' + esc(b.batch) + '</span>' +
+            '<span class="gm-dm-tag">' + esc(b.sector) + '</span>' +
           '</div>' +
         '</div>' +
-        '<div class="gm-dm-foot">' +
-          '<span class="gm-dm-city">📍 ' + esc(b.city) + '</span>' +
-          '<span class="gm-dm-cta">' + (b.hasPortfolio ? "Portofolio &rarr;" : "Direktori &rarr;") + '</span>' +
-        '</div>' +
+        '<div class="gm-dm-btn-primary">Lihat Bisnis</div>' +
       '</a>'
     );
   }
 
-  function buildMarqueeViewport(id, itemsHtml, directionClass) {
+  function renderBatchCard(b) {
+    var isActive = b.status.toLowerCase().indexOf("aktif") !== -1 || b.status.toLowerCase().indexOf("buka") !== -1;
+    return (
+      '<a class="gm-dm-batch-card" href="/network/">' +
+        '<div class="gm-dm-top-badges">' +
+          '<span class="gm-dm-pill-navy">BATCH ' + esc(b.batchNumber) + '</span>' +
+          '<span class="' + (isActive ? "gm-dm-pill-amber" : "gm-dm-pill-green") + '">' + esc(b.status) + '</span>' +
+        '</div>' +
+        '<div class="gm-dm-batch-meta">' + esc(b.count) + ' Peserta</div>' +
+        '<div class="gm-dm-batch-period">' + esc(b.period || "GMEDIA Academy") + '</div>' +
+      '</a>'
+    );
+  }
+
+  function buildMarqueeViewport(id, itemsHtml, trackClass, whiteBg) {
     var wrap = document.createElement("div");
     wrap.id = id;
-    wrap.className = "gm-dm-viewport";
+    wrap.className = "gm-dm-viewport" + (whiteBg ? " gm-dm-viewport-white" : "");
     wrap.innerHTML =
-      '<div class="gm-dm-track ' + directionClass + '">' +
+      '<div class="gm-dm-track ' + trackClass + '">' +
         itemsHtml + itemsHtml +
       '</div>';
     return wrap;
   }
 
-  function findSectionGridByHeading(keywords) {
+  function findSectionAndListByExactHeading(phrases) {
     var main = document.querySelector("main");
     if (!main) return null;
-    var headings = main.querySelectorAll("h2, h3");
+    var headings = main.querySelectorAll("h2");
     for (var i = 0; i < headings.length; i++) {
-      var text = (headings[i].textContent || "").toLowerCase();
-      var matched = keywords.some(function (kw) {
-        return text.indexOf(kw) !== -1;
+      var text = (headings[i].textContent || "").toLowerCase().trim();
+      var matched = phrases.some(function (p) {
+        return text.indexOf(p) !== -1;
       });
       if (!matched) continue;
-      var section = headings[i].closest("section") || headings[i].parentElement;
-      // Walk up until we find a container that holds a .grid
-      var cur = section;
-      for (var depth = 0; depth < 4 && cur && cur !== main; depth++) {
-        var grid = cur.querySelector(".grid");
-        if (grid) return { container: cur, grid: grid };
+
+      // Walk up to the section wrapper that contains both the header and the card list
+      var cur = headings[i].parentElement;
+      for (var d = 0; d < 4 && cur && cur !== main; d++) {
+        // Look for a direct or nested card list container (overflow-x-auto or grid) that does NOT contain the heading itself
+        var candidates = cur.querySelectorAll("div");
+        for (var j = 0; j < candidates.length; j++) {
+          var cand = candidates[j];
+          if (cand.contains(headings[i])) continue;
+          var cls = String(cand.className || "");
+          if (
+            cls.indexOf("overflow-x-auto") !== -1 ||
+            cls.indexOf("grid-cols-") !== -1 ||
+            cls.indexOf("grid-flow-col") !== -1
+          ) {
+            return { section: cur, listEl: cand };
+          }
+        }
         cur = cur.parentElement;
       }
     }
     return null;
   }
 
-  function mountOnDashboard(members, businesses) {
-    var paddedMembers = padItems(members, 6);
-    var paddedBusinesses = padItems(businesses, 6);
-
-    var memberHtml = paddedMembers.map(renderMemberCard).join("");
-    var businessHtml = paddedBusinesses.map(renderBusinessCard).join("");
-
-    // 1. Mount Member Marquee
-    if (!document.getElementById("gm-dm-members-wrap")) {
-      var memberTarget = findSectionGridByHeading([
+  function mountAll(members, businesses, batches) {
+    // 1. Founder & Alumni Pelatihan -> auto-scroll LEFT
+    if (members.length > 0 && !document.getElementById("gm-dm-members-wrap")) {
+      var mTarget = findSectionAndListByExactHeading([
+        "founder & alumni pelatihan",
         "founder & bisnis lokal",
-        "pemilik usaha & bisnis anggota",
-        "direktori founder",
-        "direktori member",
-        "member komunitas"
+        "pemilik usaha & bisnis anggota"
       ]);
-      if (memberTarget && memberTarget.grid) {
-        memberTarget.grid.classList.add("gm-dm-hidden-grid");
-        var memberMarquee = buildMarqueeViewport("gm-dm-members-wrap", memberHtml, "gm-dm-track-left");
-        memberTarget.grid.parentNode.insertBefore(memberMarquee, memberTarget.grid.nextSibling);
+      if (mTarget && mTarget.listEl) {
+        mTarget.listEl.classList.add("gm-dm-hidden-orig");
+        var mHtml = padItems(members, 8).map(renderMemberCard).join("");
+        var mWrap = buildMarqueeViewport("gm-dm-members-wrap", mHtml, "gm-dm-track-members", false);
+        mTarget.listEl.parentNode.insertBefore(mWrap, mTarget.listEl.nextSibling);
       }
     }
 
-    // 2. Mount Business Marquee
-    if (!document.getElementById("gm-dm-businesses-wrap")) {
-      var bizTarget = findSectionGridByHeading([
-        "sorotan bisnis member",
-        "sorotan bisnis",
-        "bisnis member",
-        "etalase bisnis"
+    // 2. Sorotan Bisnis Member Real -> auto-scroll RIGHT
+    if (businesses.length > 0 && !document.getElementById("gm-dm-businesses-wrap")) {
+      var bTarget = findSectionAndListByExactHeading([
+        "sorotan bisnis member real",
+        "sorotan bisnis member"
       ]);
-      if (bizTarget && bizTarget.grid) {
-        bizTarget.grid.classList.add("gm-dm-hidden-grid");
-        var bizMarquee = buildMarqueeViewport("gm-dm-businesses-wrap", businessHtml, "gm-dm-track-right");
-        bizTarget.grid.parentNode.insertBefore(bizMarquee, bizTarget.grid.nextSibling);
+      if (bTarget && bTarget.listEl) {
+        bTarget.listEl.classList.add("gm-dm-hidden-orig");
+        var bHtml = padItems(businesses, 8).map(renderBusinessCard).join("");
+        var bWrap = buildMarqueeViewport("gm-dm-businesses-wrap", bHtml, "gm-dm-track-businesses", false);
+        bTarget.listEl.parentNode.insertBefore(bWrap, bTarget.listEl.nextSibling);
+      }
+    }
+
+    // 3. Data Member Per Batch (Batch 1 s/d Batch 10) -> auto-scroll LEFT
+    if (batches.length > 0 && !document.getElementById("gm-dm-batches-wrap")) {
+      var batchTarget = findSectionAndListByExactHeading([
+        "data member per batch"
+      ]);
+      if (batchTarget && batchTarget.listEl) {
+        batchTarget.listEl.classList.add("gm-dm-hidden-orig");
+        var batchHtml = padItems(batches, 10).map(renderBatchCard).join("");
+        var batchWrap = buildMarqueeViewport("gm-dm-batches-wrap", batchHtml, "gm-dm-track-batches", true);
+        batchTarget.listEl.parentNode.insertBefore(batchWrap, batchTarget.listEl.nextSibling);
       }
     }
   }
@@ -285,39 +338,35 @@
     ensureStylesheet();
 
     fetch("/api/index.php", { credentials: "include", headers: { Accept: "application/json" } })
-      .then(function (r) {
-        return r.ok ? r.json() : null;
-      })
+      .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (json) {
         var members = extractMembers(json);
         var businesses = extractBusinesses(json);
+        var batches = extractBatches(json);
 
         var tryMount = function () {
-          mountOnDashboard(members, businesses);
+          mountAll(members, businesses, batches);
         };
 
         tryMount();
 
-        // Keep mounted across React hydration/re-renders
         var observer = new MutationObserver(function () {
-          if (!document.getElementById("gm-dm-members-wrap") || !document.getElementById("gm-dm-businesses-wrap")) {
+          if (
+            !document.getElementById("gm-dm-members-wrap") ||
+            !document.getElementById("gm-dm-businesses-wrap") ||
+            !document.getElementById("gm-dm-batches-wrap")
+          ) {
             tryMount();
           }
         });
         observer.observe(document.body, { childList: true, subtree: true });
-        setTimeout(function () {
-          observer.disconnect();
-        }, 12000);
+        setTimeout(function () { observer.disconnect(); }, 15000);
       })
-      .catch(function () {
-        mountOnDashboard(extractMembers(null), extractBusinesses(null));
-      });
+      .catch(function () {});
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      setTimeout(init, 200);
-    });
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(init, 200); });
   } else {
     setTimeout(init, 200);
   }

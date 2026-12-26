@@ -16,7 +16,7 @@
   }
 }
 
-.gm-dm-hidden-grid {
+.gm-dm-hidden-orig {
   display: none !important;
 }
 
@@ -24,7 +24,7 @@
   position: relative;
   overflow: hidden;
   width: 100%;
-  padding: 4px 0 8px;
+  padding: 6px 0 10px;
 }
 
 .gm-dm-viewport::before,
@@ -33,7 +33,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 40px;
+  width: 44px;
   z-index: 2;
   pointer-events: none;
 }
@@ -48,6 +48,14 @@
   background: linear-gradient(to left, #f8fafc 0%, rgba(248, 250, 252, 0) 100%);
 }
 
+.gm-dm-viewport-white::before {
+  background: linear-gradient(to right, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.gm-dm-viewport-white::after {
+  background: linear-gradient(to left, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+}
+
 .gm-dm-track {
   display: flex;
   align-items: stretch;
@@ -56,12 +64,16 @@
   will-change: transform;
 }
 
-.gm-dm-track-left {
-  animation: gm-dm-left 38s linear infinite;
+.gm-dm-track-members {
+  animation: gm-dm-left 58s linear infinite;
 }
 
-.gm-dm-track-right {
-  animation: gm-dm-right 44s linear infinite;
+.gm-dm-track-businesses {
+  animation: gm-dm-right 52s linear infinite;
+}
+
+.gm-dm-track-batches {
+  animation: gm-dm-left 36s linear infinite;
 }
 
 .gm-dm-viewport:hover .gm-dm-track,
@@ -70,7 +82,7 @@
 }
 
 .gm-dm-card {
-  width: 284px;
+  width: 286px;
   flex: 0 0 auto;
   background: #ffffff;
   border: 1px solid rgba(228, 228, 231, 0.9);
@@ -87,9 +99,68 @@
 }
 
 .gm-dm-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 6px 16px rgba(15, 61, 100, 0.08);
+  border-color: #93c5fd;
+  box-shadow: 0 6px 18px rgba(15, 61, 100, 0.09);
   transform: translateY(-2px);
+}
+
+.gm-dm-batch-card {
+  width: 224px;
+  flex: 0 0 auto;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.gm-dm-batch-card:hover {
+  border-color: #0f3d64;
+  box-shadow: 0 4px 14px rgba(15, 61, 100, 0.08);
+  transform: translateY(-2px);
+}
+
+.gm-dm-top-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.gm-dm-pill-navy {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #02539e;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.gm-dm-pill-green {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.gm-dm-pill-amber {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
 }
 
 .gm-dm-head {
@@ -111,7 +182,6 @@
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  border: 1px solid rgba(228, 228, 231, 0.8);
 }
 
 .gm-dm-logo {
@@ -138,13 +208,6 @@
   display: block;
 }
 
-.gm-dm-avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 .gm-dm-title-wrap {
   min-width: 0;
   flex: 1;
@@ -164,7 +227,7 @@
 }
 
 .gm-dm-check {
-  color: #059669;
+  color: #02539e;
   font-size: 12px;
   flex-shrink: 0;
 }
@@ -203,18 +266,6 @@
   text-overflow: ellipsis;
 }
 
-.gm-dm-tagline {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #52525b;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  min-height: 2.9em;
-}
-
 .gm-dm-tags {
   display: flex;
   flex-wrap: wrap;
@@ -228,7 +279,7 @@
   border-radius: 6px;
   background: #f4f4f5;
   color: #3f3f46;
-  max-width: 165px;
+  max-width: 170px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -240,34 +291,51 @@
   border: 1px solid #dbeafe;
 }
 
-.gm-dm-foot {
-  padding-top: 10px;
-  border-top: 1px solid #f4f4f5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 11.5px;
+.gm-dm-btn-full {
+  width: 100%;
+  text-align: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #e4e4e7;
+  color: #18181b;
+  background: #ffffff;
 }
 
-.gm-dm-city {
+.gm-dm-btn-primary {
+  width: 100%;
+  text-align: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #02539e;
+  color: #ffffff;
+  border: 1px solid #02539e;
+}
+
+.gm-dm-batch-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: #09090b;
+}
+
+.gm-dm-batch-period {
+  font-size: 11px;
   color: #71717a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.gm-dm-cta {
-  font-weight: 700;
-  color: #0f3d64;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
 @media (max-width: 640px) {
   .gm-dm-card {
     width: 248px;
     padding: 14px;
+  }
+  .gm-dm-batch-card {
+    width: 196px;
   }
   .gm-dm-viewport::before,
   .gm-dm-viewport::after {
