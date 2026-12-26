@@ -126,6 +126,113 @@ a { color: inherit; text-decoration: none; }
   margin-bottom: 20px;
 }
 
+.pf-card-hero {
+  padding: 0;
+  overflow: hidden;
+}
+
+.pf-banner {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  background: linear-gradient(135deg, #0f3d64 0%, #1d4ed8 58%, #0284c7 100%);
+  overflow: hidden;
+}
+
+.pf-banner-empty {
+  height: 140px;
+}
+
+.pf-banner-empty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
+}
+
+.pf-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pf-banner-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(9, 9, 11, 0.08) 0%, rgba(9, 9, 11, 0.34) 100%);
+  pointer-events: none;
+}
+
+.pf-banner-edit-btn {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgba(9, 9, 11, 0.14);
+}
+
+.pf-banner-edit-btn:hover {
+  background: #ffffff;
+}
+
+.pf-hero-body {
+  padding: 20px 24px 24px;
+}
+
+.pf-logo-overlap {
+  margin-top: -54px;
+  position: relative;
+  z-index: 2;
+  border: 4px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(9, 9, 11, 0.12);
+}
+
+.pf-banner-preview {
+  width: 100%;
+  height: 140px;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  color: var(--subtle);
+  font-size: 12.5px;
+  text-align: center;
+  padding: 12px;
+}
+
+.pf-banner-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .pf-banner {
+    height: 150px;
+  }
+  .pf-banner-empty {
+    height: 110px;
+  }
+  .pf-hero-body {
+    padding: 16px 18px 20px;
+  }
+  .pf-logo-overlap {
+    margin-top: -42px;
+  }
+}
+
 .pf-hero-top {
   display: flex;
   align-items: flex-start;

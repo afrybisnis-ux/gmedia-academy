@@ -123,9 +123,22 @@
     document.title = brand + " — Portofolio Usaha";
     const initials = brand.slice(0, 2).toUpperCase();
     const logoSrc = safeUrl(biz.logoUrl);
+    const bannerSrc = safeUrl(biz.bannerUrl);
     const logoHtml = logoSrc
-      ? '<img class="pf-logo" src="' + escapeHtml(logoSrc) + '" alt="' + escapeHtml(brand) + '" />'
-      : '<div class="pf-logo">' + escapeHtml(initials) + '</div>';
+      ? '<img class="pf-logo pf-logo-overlap" src="' + escapeHtml(logoSrc) + '" alt="' + escapeHtml(brand) + '" />'
+      : '<div class="pf-logo pf-logo-overlap">' + escapeHtml(initials) + '</div>';
+
+    const bannerHtml =
+      '<div class="pf-banner' + (bannerSrc ? '' : ' pf-banner-empty') + '">' +
+        (bannerSrc
+          ? '<img class="pf-banner-img" src="' + escapeHtml(bannerSrc) + '" alt="Banner ' + escapeHtml(brand) + '" /><div class="pf-banner-scrim"></div>'
+          : '') +
+        (canEdit
+          ? '<button type="button" class="pf-btn pf-banner-edit-btn" id="btn-edit-banner">' +
+              (bannerSrc ? 'Ganti Banner' : '+ Pasang Banner Bisnis') +
+            '</button>'
+          : '') +
+      '</div>';
 
     const canEdit = isOwnerOrAdmin(user, biz);
     const ownerSelf = isBizOwner(user, biz);
@@ -262,31 +275,34 @@
     }
 
     root.innerHTML =
-      '<section class="pf-card">' +
-        '<div class="pf-hero-top">' +
-          '<div class="pf-hero-identity">' +
-            logoHtml +
-            '<div>' +
-              '<h1 class="pf-title">' + escapeHtml(brand) + '</h1>' +
-              '<div class="pf-legal">' +
-                escapeHtml([biz.legalName, biz.founderName ? "Founder: " + biz.founderName : ""].filter(Boolean).join(" • ")) +
-              '</div>' +
-              (biz.tagline ? '<p class="pf-tagline">' + escapeHtml(biz.tagline) + '</p>' : '') +
-              '<div class="pf-badges">' +
-                (biz.category ? '<span class="pf-badge pf-badge-blue">' + escapeHtml(biz.category) + '</span>' : '') +
-                (biz.city ? '<span class="pf-badge">' + escapeHtml(biz.city) + '</span>' : '') +
-                (biz.foundedYear ? '<span class="pf-badge">Berdiri ' + escapeHtml(biz.foundedYear) + '</span>' : '') +
-                (biz.teamSize ? '<span class="pf-badge">Tim: ' + escapeHtml(biz.teamSize) + '</span>' : '') +
-                (biz.businessModel ? '<span class="pf-badge pf-badge-green">' + escapeHtml(biz.businessModel) + '</span>' : '') +
+      '<section class="pf-card pf-card-hero">' +
+        bannerHtml +
+        '<div class="pf-hero-body">' +
+          '<div class="pf-hero-top">' +
+            '<div class="pf-hero-identity">' +
+              logoHtml +
+              '<div>' +
+                '<h1 class="pf-title">' + escapeHtml(brand) + '</h1>' +
+                '<div class="pf-legal">' +
+                  escapeHtml([biz.legalName, biz.founderName ? "Founder: " + biz.founderName : ""].filter(Boolean).join(" • ")) +
+                '</div>' +
+                (biz.tagline ? '<p class="pf-tagline">' + escapeHtml(biz.tagline) + '</p>' : '') +
+                '<div class="pf-badges">' +
+                  (biz.category ? '<span class="pf-badge pf-badge-blue">' + escapeHtml(biz.category) + '</span>' : '') +
+                  (biz.city ? '<span class="pf-badge">' + escapeHtml(biz.city) + '</span>' : '') +
+                  (biz.foundedYear ? '<span class="pf-badge">Berdiri ' + escapeHtml(biz.foundedYear) + '</span>' : '') +
+                  (biz.teamSize ? '<span class="pf-badge">Tim: ' + escapeHtml(biz.teamSize) + '</span>' : '') +
+                  (biz.businessModel ? '<span class="pf-badge pf-badge-green">' + escapeHtml(biz.businessModel) + '</span>' : '') +
+                '</div>' +
               '</div>' +
             '</div>' +
+            '<div class="pf-hero-tools">' +
+              '<button type="button" class="pf-btn pf-btn-outline" id="btn-share-link">Bagikan Link</button>' +
+              (canEdit ? '<button type="button" class="pf-btn pf-btn-primary" id="btn-edit-portfolio">Edit Portofolio Usaha</button>' : '') +
+            '</div>' +
           '</div>' +
-          '<div class="pf-hero-tools">' +
-            '<button type="button" class="pf-btn pf-btn-outline" id="btn-share-link">Bagikan Link</button>' +
-            (canEdit ? '<button type="button" class="pf-btn pf-btn-primary" id="btn-edit-portfolio">Edit Portofolio Usaha</button>' : '') +
-          '</div>' +
+          '<div class="pf-action-bar">' + actionBarHtml + '</div>' +
         '</div>' +
-        '<div class="pf-action-bar">' + actionBarHtml + '</div>' +
       '</section>' +
 
       '<section class="pf-card">' +
@@ -337,6 +353,11 @@
     const editBtn = document.getElementById("btn-edit-portfolio");
     if (editBtn) {
       editBtn.addEventListener("click", openEditModal);
+    }
+
+    const editBannerBtn = document.getElementById("btn-edit-banner");
+    if (editBannerBtn) {
+      editBannerBtn.addEventListener("click", openEditModal);
     }
 
     const collabBtn = document.getElementById("btn-open-collab");
@@ -428,6 +449,57 @@
     document.getElementById("pf-modal-backdrop").hidden = false;
     document.getElementById("btn-close-modal").onclick = closeModal;
     document.getElementById("btn-cancel-modal").onclick = closeModal;
+
+    function renderBannerPreview() {
+      const prev = document.getElementById("ef-banner-preview");
+      const removeBtn = document.getElementById("btn-remove-banner");
+      if (!prev) return;
+      if (draftBannerUrl) {
+        prev.innerHTML = '<img src="' + escapeHtml(draftBannerUrl) + '" alt="Preview Banner Bisnis" />';
+        prev.style.padding = "0";
+        if (removeBtn) removeBtn.hidden = false;
+      } else {
+        prev.innerHTML = '<span>Belum ada banner bisnis. Unggah gambar PNG, JPG, atau WebP (rekomendasi 1200×400 px).</span>';
+        prev.style.padding = "12px";
+        if (removeBtn) removeBtn.hidden = true;
+      }
+    }
+
+    renderBannerPreview();
+
+    const bannerFileInput = document.getElementById("ef-banner-file");
+    if (bannerFileInput) {
+      bannerFileInput.onchange = function () {
+        const file = bannerFileInput.files && bannerFileInput.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          showToast("Ukuran foto sampul maksimal 2 MB.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async function () {
+          try {
+            showToast("Mengunggah banner bisnis...");
+            const res = await apiPost({ action: "upload_portfolio_image", imageBase64: reader.result });
+            draftBannerUrl = res.imageUrl;
+            renderBannerPreview();
+            showToast("Banner bisnis berhasil diunggah! Klik Simpan Portofolio.");
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+        reader.readAsDataURL(file);
+      };
+    }
+
+    const removeBannerBtn = document.getElementById("btn-remove-banner");
+    if (removeBannerBtn) {
+      removeBannerBtn.onclick = function () {
+        draftBannerUrl = "";
+        if (bannerFileInput) bannerFileInput.value = "";
+        renderBannerPreview();
+      };
+    }
     document.getElementById("pf-collab-form").onsubmit = async function (e) {
       e.preventDefault();
       try {
@@ -451,6 +523,7 @@
 
   function openEditModal() {
     const biz = appState.business;
+    let draftBannerUrl = safeUrl(biz.bannerUrl) || "";
     const draftCatalog = (Array.isArray(biz.catalogItems) ? biz.catalogItems : []).map(function (c) {
       return { name: c.name || "", price: c.price || "", description: c.description || "" };
     });
@@ -473,6 +546,14 @@
         '<button type="button" class="pf-btn pf-btn-ghost" id="btn-close-modal">✕</button>' +
       '</div>' +
       '<form id="pf-edit-form" class="pf-form-grid">' +
+        '<div class="pf-form-full">' +
+          '<label class="pf-label">Foto Sampul / Banner Bisnis (rasio 3:1 atau 1200×400 px, maks. 2 MB)</label>' +
+          '<div id="ef-banner-preview" class="pf-banner-preview"></div>' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
+            '<input type="file" id="ef-banner-file" accept="image/png,image/jpeg,image/webp" class="pf-input" style="flex:1;min-width:200px;padding:7px 10px;" />' +
+            '<button type="button" class="pf-btn pf-btn-danger-ghost" id="btn-remove-banner" hidden>Hapus Banner</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="pf-form-full">' +
           '<label class="pf-label">Tagline Usaha (maks. 140 karakter)</label>' +
           '<input id="ef-tagline" class="pf-input" maxlength="140" value="' + escapeHtml(biz.tagline || "") + '" placeholder="Contoh: Solusi logistik B2B tercepat Jawa-Bali" />' +
@@ -516,6 +597,57 @@
     document.getElementById("pf-modal-backdrop").hidden = false;
     document.getElementById("btn-close-modal").onclick = closeModal;
     document.getElementById("btn-cancel-modal").onclick = closeModal;
+
+    function renderBannerPreview() {
+      const prev = document.getElementById("ef-banner-preview");
+      const removeBtn = document.getElementById("btn-remove-banner");
+      if (!prev) return;
+      if (draftBannerUrl) {
+        prev.innerHTML = '<img src="' + escapeHtml(draftBannerUrl) + '" alt="Preview Banner Bisnis" />';
+        prev.style.padding = "0";
+        if (removeBtn) removeBtn.hidden = false;
+      } else {
+        prev.innerHTML = '<span>Belum ada banner bisnis. Unggah gambar PNG, JPG, atau WebP (rekomendasi 1200×400 px).</span>';
+        prev.style.padding = "12px";
+        if (removeBtn) removeBtn.hidden = true;
+      }
+    }
+
+    renderBannerPreview();
+
+    const bannerFileInput = document.getElementById("ef-banner-file");
+    if (bannerFileInput) {
+      bannerFileInput.onchange = function () {
+        const file = bannerFileInput.files && bannerFileInput.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          showToast("Ukuran foto sampul maksimal 2 MB.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async function () {
+          try {
+            showToast("Mengunggah banner bisnis...");
+            const res = await apiPost({ action: "upload_portfolio_image", imageBase64: reader.result });
+            draftBannerUrl = res.imageUrl;
+            renderBannerPreview();
+            showToast("Banner bisnis berhasil diunggah! Klik Simpan Portofolio.");
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+        reader.readAsDataURL(file);
+      };
+    }
+
+    const removeBannerBtn = document.getElementById("btn-remove-banner");
+    if (removeBannerBtn) {
+      removeBannerBtn.onclick = function () {
+        draftBannerUrl = "";
+        if (bannerFileInput) bannerFileInput.value = "";
+        renderBannerPreview();
+      };
+    }
 
     function renderEditorLists() {
       const catRoot = document.getElementById("ef-catalog-list");
@@ -608,6 +740,7 @@
         const res = await apiPost({
           action: "submit_business",
           submission: Object.assign({}, biz, {
+            bannerUrl: draftBannerUrl,
             tagline: document.getElementById("ef-tagline").value,
             foundedYear: document.getElementById("ef-year").value,
             teamSize: document.getElementById("ef-team").value,

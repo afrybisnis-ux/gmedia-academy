@@ -1638,6 +1638,8 @@ if ($method === 'POST') {
         $whatsappBusiness = clean_text((string)($sub['whatsappBusiness'] ?? ''), 40);
         $emailBusiness = clean_text((string)($sub['emailBusiness'] ?? ''), 120);
         $logoUrl = clean_text((string)($sub['logoUrl'] ?? ''), 255);
+        $rawBannerUrl = clean_text((string)($sub['bannerUrl'] ?? ''), 255);
+        $bannerUrl = (strpos($rawBannerUrl, '/uploads/') === 0) ? $rawBannerUrl : sanitize_http_url($rawBannerUrl, 255);
         $isPrimary = !empty($sub['isPrimary']);
         $tagline = clean_text((string)($sub['tagline'] ?? ''), 140);
         $rawFoundedYear = clean_text((string)($sub['foundedYear'] ?? ''), 10);
@@ -1757,6 +1759,9 @@ if ($method === 'POST') {
                     if ($logoUrl !== '') {
                         $existingItem['logoUrl'] = $logoUrl;
                     }
+                    if (array_key_exists('bannerUrl', $sub)) {
+                        $existingItem['bannerUrl'] = $bannerUrl;
+                    }
                     $existingItem['isPrimary'] = $isPrimary;
                     $existingItem['status'] = 'approved';
                     $existingItem['updatedAt'] = date('d M Y H:i');
@@ -1797,6 +1802,7 @@ if ($method === 'POST') {
                 'portfolioItems' => $portfolioItems,
                 'endorsements' => [],
                 'logoUrl' => $logoUrl,
+                'bannerUrl' => $bannerUrl,
                 'isPrimary' => $isPrimary,
                 'status' => 'approved',
             ];
