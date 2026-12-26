@@ -122,6 +122,9 @@
     const brand = biz.startupName || biz.companyName || "Usaha Member";
     document.title = brand + " — Portofolio Usaha";
     const initials = brand.slice(0, 2).toUpperCase();
+    const canEdit = isOwnerOrAdmin(user, biz);
+    const ownerSelf = isBizOwner(user, biz);
+
     const logoSrc = safeUrl(biz.logoUrl);
     const customBannerSrc = safeUrl(biz.bannerUrl);
     const effectiveBannerSrc = customBannerSrc || "/business/portfolio/default-banner.svg";
@@ -140,8 +143,6 @@
           : '') +
       '</div>';
 
-    const canEdit = isOwnerOrAdmin(user, biz);
-    const ownerSelf = isBizOwner(user, biz);
     const highlights = Array.isArray(biz.highlights) ? biz.highlights : [];
     const catalogItems = Array.isArray(biz.catalogItems) ? biz.catalogItems : [];
     const portfolioItems = Array.isArray(biz.portfolioItems) ? biz.portfolioItems : [];
