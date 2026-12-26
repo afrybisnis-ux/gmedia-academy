@@ -1,38 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0b2545" />
       <stop offset="52%" stop-color="#0f3d64" />
       <stop offset="100%" stop-color="#1d5b8d" />
     </linearGradient>
-    <radialGradient id="glow1" cx="82%" cy="22%" r="48%">
+    <radialGradient id="glow1" cx="80%" cy="24%" r="48%">
       <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
       <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
     </radialGradient>
-    <radialGradient id="glow2" cx="16%" cy="88%" r="42%">
+    <radialGradient id="glow2" cx="18%" cy="85%" r="44%">
       <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.20" />
       <stop offset="100%" stop-color="#60a5fa" stop-opacity="0" />
     </radialGradient>
-    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity="0.14" />
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#ffffff" fill-opacity="0.14" />
     </pattern>
   </defs>
 
-  <rect width="1200" height="400" fill="url(#bg)" />
-  <rect width="1200" height="400" fill="url(#glow1)" />
-  <rect width="1200" height="400" fill="url(#glow2)" />
-  <rect width="1200" height="400" fill="url(#dots)" />
+  <rect width="1280" height="720" fill="url(#bg)" />
+  <rect width="1280" height="720" fill="url(#glow1)" />
+  <rect width="1280" height="720" fill="url(#glow2)" />
+  <rect width="1280" height="720" fill="url(#dots)" />
 
-  <!-- Subtle architectural curves -->
-  <path d="M-40 330 C 260 240, 560 390, 900 260 C 1050 205, 1150 220, 1240 250 L 1240 420 L -40 420 Z" fill="#ffffff" fill-opacity="0.06" />
-  <path d="M-40 365 C 300 295, 620 410, 960 300 C 1090 258, 1170 275, 1240 295 L 1240 420 L -40 420 Z" fill="#ffffff" fill-opacity="0.05" />
+  <path d="M-40 580 C 280 440, 600 660, 960 470 C 1110 390, 1200 410, 1320 460 L 1320 740 L -40 740 Z" fill="#ffffff" fill-opacity="0.06" />
+  <path d="M-40 640 C 320 530, 660 700, 1020 540 C 1150 480, 1220 500, 1320 535 L 1320 740 L -40 740 Z" fill="#ffffff" fill-opacity="0.05" />
 
-  <!-- Minimal geometric accent lines on right -->
-  <g stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5" fill="none">
-    <rect x="930" y="64" width="180" height="110" rx="16" />
-    <rect x="964" y="96" width="180" height="110" rx="16" stroke-opacity="0.08" />
-    <line x1="954" y1="100" x2="1036" y2="100" stroke-opacity="0.2" stroke-linecap="round" />
-    <line x1="954" y1="120" x2="1078" y2="120" stroke-opacity="0.14" stroke-linecap="round" />
-    <line x1="954" y1="140" x2="1012" y2="140" stroke-opacity="0.14" stroke-linecap="round" />
+  <g stroke="#ffffff" stroke-opacity="0.12" stroke-width="2" fill="none">
+    <rect x="930" y="130" width="230" height="150" rx="20" />
+    <rect x="974" y="176" width="230" height="150" rx="20" stroke-opacity="0.08" />
+    <line x1="964" y1="180" x2="1070" y2="180" stroke-opacity="0.22" stroke-linecap="round" />
+    <line x1="964" y1="208" x2="1120" y2="208" stroke-opacity="0.15" stroke-linecap="round" />
+    <line x1="964" y1="236" x2="1040" y2="236" stroke-opacity="0.15" stroke-linecap="round" />
   </g>
 </svg>

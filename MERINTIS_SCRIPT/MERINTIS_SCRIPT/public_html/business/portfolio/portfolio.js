@@ -460,7 +460,7 @@
         prev.style.padding = "0";
         if (removeBtn) removeBtn.hidden = false;
       } else {
-        prev.innerHTML = '<span>Belum ada banner bisnis. Unggah gambar PNG, JPG, atau WebP (rekomendasi 1200×400 px).</span>';
+        prev.innerHTML = '<span>Belum ada banner bisnis. Unggah gambar PNG, JPG, atau WebP rasio 16:9 (mis. 1280×720 atau 1344×756 px).</span>';
         prev.style.padding = "12px";
         if (removeBtn) removeBtn.hidden = true;
       }
@@ -548,7 +548,7 @@
       '</div>' +
       '<form id="pf-edit-form" class="pf-form-grid">' +
         '<div class="pf-form-full">' +
-          '<label class="pf-label">Foto Sampul / Banner Bisnis (rasio 3:1 atau 1200×400 px, maks. 2 MB)</label>' +
+          '<label class="pf-label">Foto Sampul / Banner Bisnis (rasio 16:9, mis. 1280×720 atau 1344×756 px, maks. 2 MB)</label>' +
           '<div id="ef-banner-preview" class="pf-banner-preview"></div>' +
           '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
             '<input type="file" id="ef-banner-file" accept="image/png,image/jpeg,image/webp" class="pf-input" style="flex:1;min-width:200px;padding:7px 10px;" />' +
@@ -608,7 +608,7 @@
         prev.style.padding = "0";
         if (removeBtn) removeBtn.hidden = false;
       } else {
-        prev.innerHTML = '<span>Belum ada banner bisnis. Unggah gambar PNG, JPG, atau WebP (rekomendasi 1200×400 px).</span>';
+        prev.innerHTML = '<span>Belum ada banner bisnis. Unggah gambar PNG, JPG, atau WebP rasio 16:9 (mis. 1280×720 atau 1344×756 px).</span>';
         prev.style.padding = "12px";
         if (removeBtn) removeBtn.hidden = true;
       }
